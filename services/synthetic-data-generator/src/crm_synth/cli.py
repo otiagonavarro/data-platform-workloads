@@ -83,7 +83,7 @@ def stream(
     world = CrmWorld(Clock(), seed=seed)
     out = make_sink(sink.value)
     if sink is SinkKind.postgres:
-        world.restore(load_state()) # type: ignore
+        world.restore(load_state())  # type: ignore
     if world.is_empty:
         typer.echo("estado vazio: executando bootstrap")
         out.write(world.bootstrap(scale.value))

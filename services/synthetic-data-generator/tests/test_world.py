@@ -47,11 +47,11 @@ def test_referential_integrity_in_emission_order():
     for ch in run_world():
         spec = ch.spec
         for field, target in fks.items():
-# sourcery skip: no-conditionals-in-tests
+            # sourcery skip: no-conditionals-in-tests
             if field == spec.pk or not hasattr(ch.entity, field):
                 continue
             value = getattr(ch.entity, field)
-# sourcery skip: no-conditionals-in-tests
+            # sourcery skip: no-conditionals-in-tests
             if value is not None:
                 assert value in seen[target], f"{spec.name}.{field} -> {target} ausente"
         seen[spec.name].add(getattr(ch.entity, spec.pk))

@@ -41,11 +41,11 @@ class JsonlSink:
         for ch in changes:
             topic = ch.spec.topic
             fh = self._fh.get(topic) or self._fh.setdefault(topic, (self.out / f"{topic}.jsonl").open("ab"))
-            fh.write(orjson.dumps(to_envelope(ch)) + b"\n") # type: ignore
+            fh.write(orjson.dumps(to_envelope(ch)) + b"\n")  # type: ignore
 
     def close(self) -> None:
         for fh in self._fh.values():
-            fh.close() # type: ignore
+            fh.close()  # type: ignore
 
 
 # --------------------------------------------------------------------- Kafka

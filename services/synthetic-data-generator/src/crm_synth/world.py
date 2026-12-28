@@ -69,12 +69,12 @@ class CrmWorld:
 
     def _change(self, entity: BaseModel, operation: str, action: str) -> Change:
         # snapshot imutável: a entidade em memória continua mudando nas próximas ações
-        return Change(entity=entity.model_copy(), operation=operation, action=action, at=self._now()) # type: ignore
+        return Change(entity=entity.model_copy(), operation=operation, action=action, at=self._now())  # type: ignore
 
     def _touch(self, entity: BaseModel, action: str, **updates) -> Change:
         for k, v in updates.items():
             setattr(entity, k, v)
-        entity.updated_at = self._now() # type: ignore
+        entity.updated_at = self._now()  # type: ignore
         return self._change(entity, "updated", action)
 
     def _users(self, *roles: str) -> list[m.User]:
@@ -108,17 +108,14 @@ class CrmWorld:
             team = m.Team(
                 team_id=self._id(),
                 name=f"{fn.replace('_', ' ').title()} {self.fake.city()}",
-                function=fn, # type: ignore
+                function=fn,  # type: ignore
                 region=self.rng.choice(["south", "southeast", "northeast", "midwest", "north"]),
                 created_at=now,
                 updated_at=now,
             )
             self.s.teams[team.team_id] = team
             out.append(self._change(team, "created", "created"))
-            out.extend(
-                self.new_user(team, self.rng.choice(role_by_function[fn]))
-                for _ in range(cfg["users_per_team"])
-            )
+            out.extend(self.new_user(team, self.rng.choice(role_by_function[fn])) for _ in range(cfg["users_per_team"]))
         out.extend(self.new_product() for _ in range(cfg["products"]))
         for _ in range(cfg["campaigns"]):
             out.extend(self.new_campaign())
@@ -134,7 +131,7 @@ class CrmWorld:
             team_id=team.team_id,
             full_name=name,
             email=f"{self.fake.user_name()}.{self.rng.randint(1, 9999)}@crm-demo.local",
-            role=role, # type: ignore
+            role=role,  # type: ignore
             is_active=True,
             hired_at=(now - timedelta(days=self.rng.randint(30, 2000))).date(),
             created_at=now,
@@ -151,10 +148,10 @@ class CrmWorld:
             product_id=self._id(),
             sku=f"{family[:3].upper()}-{self.rng.randint(10000, 99999)}",
             name=f"{self.fake.catch_phrase().split()[0].title()} {family.replace('_', '-').title()}",
-            family=family, # type: ignore
+            family=family,  # type: ignore
             unit_price=money(self.rng.lognormvariate(7, 1)),
             currency="BRL",
-            billing_period=period, # type: ignore
+            billing_period=period,  # type: ignore
             is_active=True,
             created_at=now,
             updated_at=now,
@@ -206,7 +203,7 @@ class CrmWorld:
                     "services",
                 ]
             ),
-            segment=segment, # type: ignore
+            segment=segment,  # type: ignore
             employee_count=n_emp,
             annual_revenue=money(n_emp * self.rng.uniform(80_000, 400_000)),
             website=f"https://www.{self.fake.domain_name()}" if self.rng.random() < 0.85 else None,
@@ -214,16 +211,13 @@ class CrmWorld:
             billing_state=self.fake.estado_sigla(),
             billing_country="BR",
             owner_id=self._pick_user("account_executive", "account_manager").user_id,
-            status=status, # type: ignore
+            status=status,  # type: ignore
             created_at=now,
             updated_at=now,
         )
         self.s.accounts[account.account_id] = account
         out = [self._change(account, "created", "created")]
-        out.extend(
-            self.new_contact(account, is_primary=i == 0)
-            for i in range(self.rng.randint(1, 4))
-        )
+        out.extend(self.new_contact(account, is_primary=i == 0) for i in range(self.rng.randint(1, 4)))
         return out
 
     def new_contact(
@@ -300,7 +294,7 @@ class CrmWorld:
             job_title=self.fake.job()[:80] if self.rng.random() < 0.8 else None,
             source="campaign"
             if campaign
-            else self._weighted({"website": 0.4, "referral": 0.2, "event": 0.1, "outbound": 0.2, "partner": 0.1}), # type: ignore
+            else self._weighted({"website": 0.4, "referral": 0.2, "event": 0.1, "outbound": 0.2, "partner": 0.1}),  # type: ignore
             status="new",
             score=self.rng.randint(0, 40),
             campaign_id=campaign.campaign_id if campaign else None,
@@ -345,12 +339,12 @@ class CrmWorld:
 
     def _convert_lead(self, lead: m.Lead) -> list[Change]:
         out = self.new_account(status="prospect", name=lead.company_name)
-        account = self.s.accounts[out[0].entity.account_id] # type: ignore
+        account = self.s.accounts[out[0].entity.account_id]  # type: ignore
         contact_change = self.new_contact(
             account, True, lead.first_name, lead.last_name, lead.email, lead.phone, lead.job_title
         )
         out.append(contact_change)
-        opp_changes = self._new_opportunity(account, contact_change.entity.contact_id, "new_business", lead.campaign_id) # type: ignore
+        opp_changes = self._new_opportunity(account, contact_change.entity.contact_id, "new_business", lead.campaign_id)  # type: ignore
         out.extend(opp_changes)
         del self.s.open_leads[lead.lead_id]
         out.append(
@@ -359,8 +353,8 @@ class CrmWorld:
                 "converted",
                 status="converted",
                 converted_account_id=account.account_id,
-                converted_contact_id=contact_change.entity.contact_id, # type: ignore
-                converted_opportunity_id=opp_changes[0].entity.opportunity_id, # type: ignore
+                converted_contact_id=contact_change.entity.contact_id,  # type: ignore
+                converted_opportunity_id=opp_changes[0].entity.opportunity_id,  # type: ignore
                 converted_at=self._now(),
             )
         )
@@ -377,7 +371,7 @@ class CrmWorld:
             owner_id=self._pick_user("account_executive").user_id,
             campaign_id=campaign_id,
             name=f"{account.name} - {opp_type.replace('_', ' ')}",
-            type=opp_type, # type: ignore
+            type=opp_type,  # type: ignore
             stage="prospecting",
             amount=money(0),
             currency="BRL",
@@ -512,7 +506,7 @@ class CrmWorld:
         a_type = self._weighted({"call": 0.3, "email": 0.35, "meeting": 0.15, "task": 0.15, "note": 0.05})
         activity = m.Activity(
             activity_id=self._id(),
-            activity_type=a_type, # type: ignore
+            activity_type=a_type,  # type: ignore
             subject=self.fake.sentence(nb_words=5).rstrip("."),
             related_entity=target,
             related_id=related_id,
@@ -566,10 +560,10 @@ class CrmWorld:
             owner_id=self._pick_user("support_agent").user_id,
             subject=self.fake.sentence(nb_words=6).rstrip("."),
             description=self.fake.paragraph(nb_sentences=3),
-            category=category, # type: ignore
-            priority=self._weighted({"low": 0.3, "medium": 0.4, "high": 0.22, "urgent": 0.08}), # type: ignore
+            category=category,  # type: ignore
+            priority=self._weighted({"low": 0.3, "medium": 0.4, "high": 0.22, "urgent": 0.08}),  # type: ignore
             status="new",
-            channel=self._weighted({"email": 0.35, "chat": 0.3, "portal": 0.2, "phone": 0.15}), # type: ignore
+            channel=self._weighted({"email": 0.35, "chat": 0.3, "portal": 0.2, "phone": 0.15}),  # type: ignore
             opened_at=now,
             created_at=now,
             updated_at=now,
@@ -604,14 +598,7 @@ class CrmWorld:
                 spent = money(float(c.budget) * self.rng.uniform(0.6, 1.1))
                 out.append(self._touch(c, "completed", status="completed", actual_cost=spent))
                 del self.s.campaigns[c.campaign_id]
-        if (
-            sum(
-                c.status in ("planned", "active")
-                for c in self.s.campaigns.values()
-            )
-            < 3
-            or self.rng.random() < 0.3
-        ):
+        if sum(c.status in ("planned", "active") for c in self.s.campaigns.values()) < 3 or self.rng.random() < 0.3:
             out.extend(self.new_campaign())
         return out
 
@@ -630,7 +617,7 @@ class CrmWorld:
                 campaign_member_id=self._id(),
                 campaign_id=campaign.campaign_id,
                 contact_id=contact_id,
-                status=status, # type: ignore
+                status=status,  # type: ignore
                 responded_at=now if status == "responded" else None,
                 created_at=now,
                 updated_at=now,
@@ -661,33 +648,33 @@ class CrmWorld:
         """Reconstrói o estado em memória a partir do OLTP (ver sinks.load_state)."""
         s = self.s
         for t in rows.get("team", []):
-            s.teams[t.team_id] = t # type: ignore
+            s.teams[t.team_id] = t  # type: ignore
         for u in rows.get("user", []):
-            s.users[u.user_id] = u # type: ignore
+            s.users[u.user_id] = u  # type: ignore
         for a in rows.get("account", []):
-            s.accounts[a.account_id] = a # type: ignore
+            s.accounts[a.account_id] = a  # type: ignore
         for c in rows.get("contact", []):
-            s.contacts[c.contact_id] = c # type: ignore
-            s.contacts_by_account.setdefault(c.account_id, []).append(c.contact_id) # type: ignore
+            s.contacts[c.contact_id] = c  # type: ignore
+            s.contacts_by_account.setdefault(c.account_id, []).append(c.contact_id)  # type: ignore
         for p in rows.get("product", []):
-            s.products[p.product_id] = p # type: ignore
+            s.products[p.product_id] = p  # type: ignore
         for c in rows.get("campaign", []):
-            if c.status in ("planned", "active"): # type: ignore
-                s.campaigns[c.campaign_id] = c # type: ignore
+            if c.status in ("planned", "active"):  # type: ignore
+                s.campaigns[c.campaign_id] = c  # type: ignore
         for lead in rows.get("lead", []):
-            if lead.status in ("new", "contacted", "qualified"): # type: ignore
-                s.open_leads[lead.lead_id] = lead # type: ignore
+            if lead.status in ("new", "contacted", "qualified"):  # type: ignore
+                s.open_leads[lead.lead_id] = lead  # type: ignore
         for o in rows.get("opportunity", []):
-            if not o.is_closed: # type: ignore
-                s.open_opps[o.opportunity_id] = o # type: ignore
+            if not o.is_closed:  # type: ignore
+                s.open_opps[o.opportunity_id] = o  # type: ignore
         for o in rows.get("order", []):
-            if o.status in ("booked", "activated"): # type: ignore
-                s.open_orders[o.order_id] = o # type: ignore
+            if o.status in ("booked", "activated"):  # type: ignore
+                s.open_orders[o.order_id] = o  # type: ignore
         for c in rows.get("case", []):
-            if c.status != "closed": # type: ignore
-                s.open_cases[c.case_id] = c # type: ignore
+            if c.status != "closed":  # type: ignore
+                s.open_cases[c.case_id] = c  # type: ignore
         for a in rows.get("activity", []):
-            if a.status == "planned": # type: ignore
-                s.planned_activities[a.activity_id] = a # type: ignore
-        s.seq["order"] = len(rows.get("order", [])) # type: ignore
-        s.seq["case"] = len(rows.get("case", [])) # type: ignore
+            if a.status == "planned":  # type: ignore
+                s.planned_activities[a.activity_id] = a  # type: ignore
+        s.seq["order"] = len(rows.get("order", []))  # type: ignore
+        s.seq["case"] = len(rows.get("case", []))  # type: ignore
