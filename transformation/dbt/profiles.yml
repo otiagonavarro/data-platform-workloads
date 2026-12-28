@@ -1,0 +1,13 @@
+lakehouse:
+  target: "{{ env_var('DBT_TARGET', 'local') }}"
+  outputs:
+    local:
+      type: trino
+      method: none
+      user: "{{ env_var('TRINO_USER', 'dbt') }}"
+      host: "{{ env_var('TRINO_HOST', 'localhost') }}"
+      port: "{{ env_var('TRINO_PORT', '8088') | int }}"
+      http_scheme: http
+      database: lakehouse
+      schema: source_aligned
+      threads: 4

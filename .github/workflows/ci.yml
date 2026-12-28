@@ -1,0 +1,57 @@
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  generator:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: services/synthetic-data-generator
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync
+      - run: uv run ruff check src tests && uv run ruff format --check src tests
+      - run: uv run pytest -q
+      - name: contratos versionados estão atualizados
+        run: |
+          uv run crm-synth contracts export --out ../../contracts/events
+          git diff --exit-code ../../contracts
+
+  dag-dispatcher:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: services/dag-dispatcher
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync
+      - run: uv run ruff check src tests
+      - run: uv run pytest -q
+
+  dbt:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: cd transformation/dbt && uvx --from dbt-core --with dbt-trino dbt parse --profiles-dir .
+
+  data-contracts:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - name: ODCS v3.1.0 / ODPS v1.1.0 válidos e referências consistentes
+        run: uv run --no-project --with pyyaml --with jsonschema python catalog/openmetadata/scripts/contracts.py validate
+
+  compose:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # estrutura do compose; valores vêm do varlock (.env.schema + .env), que não existe no CI
+      - run: COMPOSE_PROFILES=streaming,orchestration,catalog docker compose config -q --no-interpolate

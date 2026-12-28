@@ -1,0 +1,291 @@
+# Data contract ODCS v3.1.0. GERADO por catalog/openmetadata/scripts/contracts.py generate
+# a partir do dbt (descrições, tipos, meta e testes). Altere o modelo dbt, não este arquivo.
+apiVersion: v3.1.0
+kind: DataContract
+id: crm-lakehouse-source-aligned-crm-db--leads
+name: crm_db__leads
+version: 1.0.0
+status: active
+domain: crm
+dataProduct: crm_operational_state
+tenant: data-platform
+tags:
+- crm
+- source_aligned
+- crm
+description:
+  purpose: Source-aligned | estado corrente de crm.leads (CDC Airbyte). Leads (potenciais clientes ainda não convertidos).
+  usage: 'Consumo via Trino: SELECT ... FROM lakehouse.source_aligned.crm_db__leads'
+  limitations: Dados sintéticos gerados pelo crm-synth; não usar para decisões reais.
+servers:
+- server: lakehouse-trino-local
+  type: trino
+  environment: local
+  host: trino
+  port: 8080
+  catalog: lakehouse
+  schema: source_aligned
+  description: Iceberg (RustFS + Lakekeeper) via Trino
+schema:
+- name: crm_db__leads
+  physicalName: crm_db__leads
+  physicalType: table
+  logicalType: object
+  businessName: leads
+  description: Source-aligned | estado corrente de crm.leads (CDC Airbyte). Leads (potenciais clientes ainda não convertidos).
+  properties:
+  - name: lead_id
+    logicalType: string
+    physicalType: varchar
+    required: true
+    unique: true
+    primaryKey: true
+    primaryKeyPosition: 1
+    quality:
+    - name: relationships_crm_db__campaign_members_lead_id__lead_id__ref_crm_db__leads_
+      type: sql
+      dimension: consistency
+      mustBe: 0
+      description: lead_id deve existir em crm_db__leads.lead_id
+      query: SELECT count(*) FROM lakehouse.source_aligned.crm_db__leads c LEFT JOIN lakehouse.source_aligned.crm_db__leads
+        p ON c.lead_id = p.lead_id WHERE c.lead_id IS NOT NULL AND p.lead_id IS NULL
+      severity: warning
+      customProperties:
+      - property: dbtTest
+        value: test.crm_lakehouse.relationships_crm_db__campaign_members_lead_id__lead_id__ref_crm_db__leads_.db3bdaf76a
+    - name: unique_crm_db__leads_lead_id
+      type: library
+      metric: duplicateValues
+      mustBe: 0
+      dimension: uniqueness
+      severity: error
+      customProperties:
+      - property: dbtTest
+        value: test.crm_lakehouse.unique_crm_db__leads_lead_id.b3b50fbf14
+    - name: not_null_crm_db__leads_lead_id
+      type: library
+      metric: nullValues
+      mustBe: 0
+      dimension: completeness
+      severity: error
+      customProperties:
+      - property: dbtTest
+        value: test.crm_lakehouse.not_null_crm_db__leads_lead_id.ec589a607f
+  - name: first_name
+    logicalType: string
+    physicalType: varchar
+    classification: restricted
+    tags:
+    - pii
+  - name: last_name
+    logicalType: string
+    physicalType: varchar
+    classification: restricted
+    tags:
+    - pii
+  - name: email
+    logicalType: string
+    physicalType: varchar
+    classification: restricted
+    tags:
+    - pii
+  - name: phone
+    logicalType: string
+    physicalType: varchar
+    classification: restricted
+    tags:
+    - pii
+  - name: company_name
+    logicalType: string
+    physicalType: varchar
+  - name: job_title
+    logicalType: string
+    physicalType: varchar
+  - name: source
+    logicalType: string
+    physicalType: varchar
+    quality:
+    - name: accepted_values_crm_db__leads_source__website__campaign__referral__event__outbound__partner
+      type: library
+      metric: invalidValues
+      arguments:
+        validValues:
+        - website
+        - campaign
+        - referral
+        - event
+        - outbound
+        - partner
+      mustBe: 0
+      dimension: conformity
+      severity: error
+      customProperties:
+      - property: dbtTest
+        value: test.crm_lakehouse.accepted_values_crm_db__leads_source__website__campaign__referral__event__outbound__partner.76187c4d10
+  - name: status
+    logicalType: string
+    physicalType: varchar
+    quality:
+    - name: accepted_values_crm_db__leads_status__new__contacted__qualified__disqualified__converted
+      type: library
+      metric: invalidValues
+      arguments:
+        validValues:
+        - new
+        - contacted
+        - qualified
+        - disqualified
+        - converted
+      mustBe: 0
+      dimension: conformity
+      severity: error
+      customProperties:
+      - property: dbtTest
+        value: test.crm_lakehouse.accepted_values_crm_db__leads_status__new__contacted__qualified__disqualified__converted.0f05d968c0
+  - name: score
+    logicalType: integer
+    physicalType: integer
+  - name: campaign_id
+    logicalType: string
+    physicalType: varchar
+    quality:
+    - name: relationships_crm_db__leads_campaign_id__campaign_id__ref_crm_db__campaigns_
+      type: sql
+      dimension: consistency
+      mustBe: 0
+      description: campaign_id deve existir em crm_db__campaigns.campaign_id
+      query: SELECT count(*) FROM lakehouse.source_aligned.crm_db__leads c LEFT JOIN lakehouse.source_aligned.crm_db__campaigns
+        p ON c.campaign_id = p.campaign_id WHERE c.campaign_id IS NOT NULL AND p.campaign_id IS NULL
+      severity: warning
+      customProperties:
+      - property: dbtTest
+        value: test.crm_lakehouse.relationships_crm_db__leads_campaign_id__campaign_id__ref_crm_db__campaigns_.6dbe4d2c77
+  - name: owner_id
+    logicalType: string
+    physicalType: varchar
+    required: true
+    quality:
+    - name: not_null_crm_db__leads_owner_id
+      type: library
+      metric: nullValues
+      mustBe: 0
+      dimension: completeness
+      severity: error
+      customProperties:
+      - property: dbtTest
+        value: test.crm_lakehouse.not_null_crm_db__leads_owner_id.d0c3b66e57
+    - name: relationships_crm_db__leads_owner_id__user_id__ref_crm_db__users_
+      type: sql
+      dimension: consistency
+      mustBe: 0
+      description: owner_id deve existir em crm_db__users.user_id
+      query: SELECT count(*) FROM lakehouse.source_aligned.crm_db__leads c LEFT JOIN lakehouse.source_aligned.crm_db__users
+        p ON c.owner_id = p.user_id WHERE c.owner_id IS NOT NULL AND p.user_id IS NULL
+      severity: warning
+      customProperties:
+      - property: dbtTest
+        value: test.crm_lakehouse.relationships_crm_db__leads_owner_id__user_id__ref_crm_db__users_.64a10c558a
+  - name: converted_account_id
+    logicalType: string
+    physicalType: varchar
+    quality:
+    - name: relationships_crm_db__leads_converted_account_id__account_id__ref_crm_db__accounts_
+      type: sql
+      dimension: consistency
+      mustBe: 0
+      description: converted_account_id deve existir em crm_db__accounts.account_id
+      query: SELECT count(*) FROM lakehouse.source_aligned.crm_db__leads c LEFT JOIN lakehouse.source_aligned.crm_db__accounts
+        p ON c.converted_account_id = p.account_id WHERE c.converted_account_id IS NOT NULL AND p.account_id IS NULL
+      severity: warning
+      customProperties:
+      - property: dbtTest
+        value: test.crm_lakehouse.relationships_crm_db__leads_converted_account_id__account_id__ref_crm_db__accounts_.b54f1a5a3f
+  - name: converted_contact_id
+    logicalType: string
+    physicalType: varchar
+    quality:
+    - name: relationships_crm_db__leads_converted_contact_id__contact_id__ref_crm_db__contacts_
+      type: sql
+      dimension: consistency
+      mustBe: 0
+      description: converted_contact_id deve existir em crm_db__contacts.contact_id
+      query: SELECT count(*) FROM lakehouse.source_aligned.crm_db__leads c LEFT JOIN lakehouse.source_aligned.crm_db__contacts
+        p ON c.converted_contact_id = p.contact_id WHERE c.converted_contact_id IS NOT NULL AND p.contact_id IS NULL
+      severity: warning
+      customProperties:
+      - property: dbtTest
+        value: test.crm_lakehouse.relationships_crm_db__leads_converted_contact_id__contact_id__ref_crm_db__contacts_.f4dcc4402e
+  - name: converted_opportunity_id
+    logicalType: string
+    physicalType: varchar
+    quality:
+    - name: relationships_crm_db__leads_converted_opportunity_id__opportunity_id__ref_crm_db__opportunities_
+      type: sql
+      dimension: consistency
+      mustBe: 0
+      description: converted_opportunity_id deve existir em crm_db__opportunities.opportunity_id
+      query: SELECT count(*) FROM lakehouse.source_aligned.crm_db__leads c LEFT JOIN lakehouse.source_aligned.crm_db__opportunities
+        p ON c.converted_opportunity_id = p.opportunity_id WHERE c.converted_opportunity_id IS NOT NULL AND p.opportunity_id
+        IS NULL
+      severity: warning
+      customProperties:
+      - property: dbtTest
+        value: test.crm_lakehouse.relationships_crm_db__leads_converted_opportunity_id__opportunity_id__ref_crm_db__opportunities_.f0fbc395b2
+  - name: converted_at
+    logicalType: timestamp
+    physicalType: timestamp(6) with time zone
+  - name: disqualified_reason
+    logicalType: string
+    physicalType: varchar
+  - name: created_at
+    logicalType: timestamp
+    physicalType: timestamp(6) with time zone
+  - name: updated_at
+    logicalType: timestamp
+    physicalType: timestamp(6) with time zone
+  - name: _is_deleted
+    logicalType: boolean
+    physicalType: boolean
+  - name: _cdc_lsn
+    logicalType: integer
+    physicalType: bigint
+  - name: _cdc_updated_at
+    logicalType: timestamp
+    physicalType: timestamp(6) with time zone
+  - name: _extracted_at
+    logicalType: timestamp
+    physicalType: timestamp(6) with time zone
+  quality:
+  - name: crm_db__leads__not_empty
+    type: library
+    metric: rowCount
+    mustBeGreaterThan: 0
+    dimension: completeness
+    severity: error
+team:
+  name: data-platform
+  members:
+  - username: data-platform
+    role: owner
+slaProperties:
+- property: latency
+  value: 1
+  unit: h
+  description: landing -> source_aligned
+- property: frequency
+  value: 30
+  unit: m
+  description: disparado por novos dados na landing
+- property: retention
+  value: 365
+  unit: d
+customProperties:
+- property: layer
+  value: source_aligned
+- property: dbtModel
+  value: model.crm_lakehouse.crm_db__leads
+- property: sourceSystem
+  value: crm_postgres
+authoritativeDefinitions:
+- type: implementation
+  url: transformation/dbt/models/source_aligned/crm_db/crm_db__leads.sql

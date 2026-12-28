@@ -1,0 +1,47 @@
+# Data product ODPS v1.1.0 (Bitol). Output ports referenciam contratos ODCS em ../../data-contracts/odcs.
+apiVersion: v1.1.0
+kind: DataProduct
+id: crm-lakehouse-campaign-performance
+name: campaign_performance
+version: 1.0.0
+status: active
+domain: marketing
+tenant: data-platform
+tags:
+- crm
+- consumer_aligned
+- marketing
+description:
+  purpose: funil, custo por lead e ROI por campanha.
+  usage: 'Consumo analítico/BI via Trino: lakehouse.consumer_aligned.marketing__campaign_funnel.'
+  limitations: Dados sintéticos; atualizado após cada build do source-aligned.
+inputPorts:
+- name: crm_db__campaign_members
+  version: 1.0.0
+  contractId: crm-lakehouse-source-aligned-crm-db--campaign-members
+- name: crm_db__campaigns
+  version: 1.0.0
+  contractId: crm-lakehouse-source-aligned-crm-db--campaigns
+- name: crm_db__leads
+  version: 1.0.0
+  contractId: crm-lakehouse-source-aligned-crm-db--leads
+- name: crm_db__opportunities
+  version: 1.0.0
+  contractId: crm-lakehouse-source-aligned-crm-db--opportunities
+outputPorts:
+- name: marketing__campaign_funnel
+  description: Tabela Iceberg lakehouse.consumer_aligned.marketing__campaign_funnel
+  type: tables
+  version: 1.0.0
+  contractId: crm-lakehouse-consumer-aligned-marketing--campaign-funnel
+team:
+  name: marketing-ops
+  members:
+  - username: marketing-ops
+    role: owner
+customProperties:
+- property: layer
+  value: consumer_aligned
+- property: displayName
+  value: Campaign Performance
+productCreatedTs: '2026-12-28T00:00:00Z'

@@ -1,0 +1,598 @@
+version: 2
+
+models:
+  - name: crm_db__teams
+    description: "Source-aligned | estado corrente de crm.teams (CDC Airbyte). Times comerciais / de atendimento."
+    config:
+      meta: {domain: organization, layer: source_aligned, source_system: crm_postgres}
+    columns:
+      - name: team_id
+        data_tests:
+          - unique
+          - not_null
+      - name: name
+      - name: function
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['sales', 'customer_success', 'support', 'marketing']
+      - name: region
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['south', 'southeast', 'northeast', 'midwest', 'north']
+      - name: created_at
+      - name: updated_at
+      - name: _cdc_lsn
+      - name: _cdc_updated_at
+  - name: crm_db__users
+    description: "Source-aligned | estado corrente de crm.users (CDC Airbyte). Usuários internos do CRM (vendedores, agentes, marketing)."
+    config:
+      meta: {domain: organization, layer: source_aligned, source_system: crm_postgres}
+    columns:
+      - name: user_id
+        data_tests:
+          - unique
+          - not_null
+      - name: team_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('crm_db__teams')
+                field: team_id
+              config:
+                severity: warn
+      - name: full_name
+      - name: email
+        meta: {pii: true}
+      - name: role
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['sdr', 'account_executive', 'account_manager', 'support_agent', 'marketing_manager', 'sales_manager']
+      - name: is_active
+      - name: hired_at
+      - name: created_at
+      - name: updated_at
+      - name: _cdc_lsn
+      - name: _cdc_updated_at
+  - name: crm_db__accounts
+    description: "Source-aligned | estado corrente de crm.accounts (CDC Airbyte). Empresas clientes e prospects."
+    config:
+      meta: {domain: customer, layer: source_aligned, source_system: crm_postgres}
+    columns:
+      - name: account_id
+        data_tests:
+          - unique
+          - not_null
+      - name: name
+      - name: tax_id
+        meta: {pii: true}
+      - name: industry
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['technology', 'retail', 'finance', 'healthcare', 'manufacturing', 'education', 'logistics', 'agribusiness', 'services']
+      - name: segment
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['smb', 'mid_market', 'enterprise']
+      - name: employee_count
+      - name: annual_revenue
+      - name: website
+      - name: billing_city
+      - name: billing_state
+      - name: billing_country
+      - name: owner_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('crm_db__users')
+                field: user_id
+              config:
+                severity: warn
+      - name: status
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['prospect', 'customer', 'churned']
+      - name: created_at
+      - name: updated_at
+      - name: _cdc_lsn
+      - name: _cdc_updated_at
+  - name: crm_db__contacts
+    description: "Source-aligned | estado corrente de crm.contacts (CDC Airbyte). Pessoas de contato nas contas."
+    config:
+      meta: {domain: customer, layer: source_aligned, source_system: crm_postgres}
+    columns:
+      - name: contact_id
+        data_tests:
+          - unique
+          - not_null
+      - name: account_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('crm_db__accounts')
+                field: account_id
+              config:
+                severity: warn
+      - name: first_name
+        meta: {pii: true}
+      - name: last_name
+        meta: {pii: true}
+      - name: email
+        meta: {pii: true}
+      - name: phone
+        meta: {pii: true}
+      - name: job_title
+      - name: is_primary
+      - name: owner_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('crm_db__users')
+                field: user_id
+              config:
+                severity: warn
+      - name: created_at
+      - name: updated_at
+      - name: _cdc_lsn
+      - name: _cdc_updated_at
+  - name: crm_db__products
+    description: "Source-aligned | estado corrente de crm.products (CDC Airbyte). Catálogo de produtos e serviços."
+    config:
+      meta: {domain: product, layer: source_aligned, source_system: crm_postgres}
+    columns:
+      - name: product_id
+        data_tests:
+          - unique
+          - not_null
+      - name: sku
+      - name: name
+      - name: family
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['platform', 'add_on', 'services', 'support']
+      - name: unit_price
+      - name: currency
+      - name: billing_period
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['one_time', 'monthly', 'annual']
+      - name: is_active
+      - name: created_at
+      - name: updated_at
+      - name: _cdc_lsn
+      - name: _cdc_updated_at
+  - name: crm_db__campaigns
+    description: "Source-aligned | estado corrente de crm.campaigns (CDC Airbyte). Campanhas de marketing."
+    config:
+      meta: {domain: marketing, layer: source_aligned, source_system: crm_postgres}
+    columns:
+      - name: campaign_id
+        data_tests:
+          - unique
+          - not_null
+      - name: name
+      - name: channel
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['email', 'paid_search', 'social', 'event', 'webinar', 'content', 'partner']
+      - name: status
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['planned', 'active', 'completed', 'aborted']
+      - name: budget
+      - name: actual_cost
+      - name: start_date
+      - name: end_date
+      - name: owner_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('crm_db__users')
+                field: user_id
+              config:
+                severity: warn
+      - name: created_at
+      - name: updated_at
+      - name: _cdc_lsn
+      - name: _cdc_updated_at
+  - name: crm_db__leads
+    description: "Source-aligned | estado corrente de crm.leads (CDC Airbyte). Leads (potenciais clientes ainda não convertidos)."
+    config:
+      meta: {domain: sales, layer: source_aligned, source_system: crm_postgres}
+    columns:
+      - name: lead_id
+        data_tests:
+          - unique
+          - not_null
+      - name: first_name
+        meta: {pii: true}
+      - name: last_name
+        meta: {pii: true}
+      - name: email
+        meta: {pii: true}
+      - name: phone
+        meta: {pii: true}
+      - name: company_name
+      - name: job_title
+      - name: source
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['website', 'campaign', 'referral', 'event', 'outbound', 'partner']
+      - name: status
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['new', 'contacted', 'qualified', 'disqualified', 'converted']
+      - name: score
+      - name: campaign_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('crm_db__campaigns')
+                field: campaign_id
+              config:
+                severity: warn
+      - name: owner_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('crm_db__users')
+                field: user_id
+              config:
+                severity: warn
+      - name: converted_account_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('crm_db__accounts')
+                field: account_id
+              config:
+                severity: warn
+      - name: converted_contact_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('crm_db__contacts')
+                field: contact_id
+              config:
+                severity: warn
+      - name: converted_opportunity_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('crm_db__opportunities')
+                field: opportunity_id
+              config:
+                severity: warn
+      - name: converted_at
+      - name: disqualified_reason
+      - name: created_at
+      - name: updated_at
+      - name: _cdc_lsn
+      - name: _cdc_updated_at
+  - name: crm_db__campaign_members
+    description: "Source-aligned | estado corrente de crm.campaign_members (CDC Airbyte). Participação de leads/contatos em campanhas."
+    config:
+      meta: {domain: marketing, layer: source_aligned, source_system: crm_postgres}
+    columns:
+      - name: campaign_member_id
+        data_tests:
+          - unique
+          - not_null
+      - name: campaign_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('crm_db__campaigns')
+                field: campaign_id
+              config:
+                severity: warn
+      - name: lead_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('crm_db__leads')
+                field: lead_id
+              config:
+                severity: warn
+      - name: contact_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('crm_db__contacts')
+                field: contact_id
+              config:
+                severity: warn
+      - name: status
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['sent', 'opened', 'clicked', 'responded', 'unsubscribed']
+      - name: responded_at
+      - name: created_at
+      - name: updated_at
+      - name: _cdc_lsn
+      - name: _cdc_updated_at
+  - name: crm_db__opportunities
+    description: "Source-aligned | estado corrente de crm.opportunities (CDC Airbyte). Oportunidades de venda."
+    config:
+      meta: {domain: sales, layer: source_aligned, source_system: crm_postgres}
+    columns:
+      - name: opportunity_id
+        data_tests:
+          - unique
+          - not_null
+      - name: account_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('crm_db__accounts')
+                field: account_id
+              config:
+                severity: warn
+      - name: primary_contact_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('crm_db__contacts')
+                field: contact_id
+              config:
+                severity: warn
+      - name: owner_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('crm_db__users')
+                field: user_id
+              config:
+                severity: warn
+      - name: campaign_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('crm_db__campaigns')
+                field: campaign_id
+              config:
+                severity: warn
+      - name: name
+      - name: type
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['new_business', 'upsell', 'renewal']
+      - name: stage
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['prospecting', 'qualification', 'needs_analysis', 'proposal', 'negotiation', 'closed_won', 'closed_lost']
+      - name: amount
+      - name: currency
+      - name: probability
+      - name: expected_close_date
+      - name: closed_at
+      - name: is_closed
+      - name: is_won
+      - name: loss_reason
+      - name: created_at
+      - name: updated_at
+      - name: _cdc_lsn
+      - name: _cdc_updated_at
+  - name: crm_db__opportunity_line_items
+    description: "Source-aligned | estado corrente de crm.opportunity_line_items (CDC Airbyte). Itens (produtos) de uma oportunidade."
+    config:
+      meta: {domain: sales, layer: source_aligned, source_system: crm_postgres}
+    columns:
+      - name: line_item_id
+        data_tests:
+          - unique
+          - not_null
+      - name: opportunity_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('crm_db__opportunities')
+                field: opportunity_id
+              config:
+                severity: warn
+      - name: product_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('crm_db__products')
+                field: product_id
+              config:
+                severity: warn
+      - name: quantity
+      - name: unit_price
+      - name: discount_pct
+      - name: total_price
+      - name: created_at
+      - name: updated_at
+      - name: _cdc_lsn
+      - name: _cdc_updated_at
+  - name: crm_db__orders
+    description: "Source-aligned | estado corrente de crm.orders (CDC Airbyte). Pedidos gerados a partir de oportunidades ganhas."
+    config:
+      meta: {domain: sales, layer: source_aligned, source_system: crm_postgres}
+    columns:
+      - name: order_id
+        data_tests:
+          - unique
+          - not_null
+      - name: order_number
+      - name: account_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('crm_db__accounts')
+                field: account_id
+              config:
+                severity: warn
+      - name: opportunity_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('crm_db__opportunities')
+                field: opportunity_id
+              config:
+                severity: warn
+      - name: status
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['booked', 'activated', 'invoiced', 'cancelled']
+      - name: total_amount
+      - name: currency
+      - name: booked_at
+      - name: activated_at
+      - name: created_at
+      - name: updated_at
+      - name: _cdc_lsn
+      - name: _cdc_updated_at
+  - name: crm_db__activities
+    description: "Source-aligned | estado corrente de crm.activities (CDC Airbyte). Atividades (ligações, e-mails, reuniões, tarefas)."
+    config:
+      meta: {domain: engagement, layer: source_aligned, source_system: crm_postgres}
+    columns:
+      - name: activity_id
+        data_tests:
+          - unique
+          - not_null
+      - name: activity_type
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['call', 'email', 'meeting', 'task', 'note']
+      - name: subject
+      - name: related_entity
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['lead', 'opportunity', 'account', 'case']
+      - name: related_id
+      - name: account_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('crm_db__accounts')
+                field: account_id
+              config:
+                severity: warn
+      - name: contact_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('crm_db__contacts')
+                field: contact_id
+              config:
+                severity: warn
+      - name: owner_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('crm_db__users')
+                field: user_id
+              config:
+                severity: warn
+      - name: status
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['planned', 'completed', 'cancelled']
+      - name: due_at
+      - name: completed_at
+      - name: duration_minutes
+      - name: outcome
+      - name: created_at
+      - name: updated_at
+      - name: _cdc_lsn
+      - name: _cdc_updated_at
+  - name: crm_db__cases
+    description: "Source-aligned | estado corrente de crm.cases (CDC Airbyte). Chamados de suporte / atendimento."
+    config:
+      meta: {domain: service, layer: source_aligned, source_system: crm_postgres}
+    columns:
+      - name: case_id
+        data_tests:
+          - unique
+          - not_null
+      - name: case_number
+      - name: account_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('crm_db__accounts')
+                field: account_id
+              config:
+                severity: warn
+      - name: contact_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('crm_db__contacts')
+                field: contact_id
+              config:
+                severity: warn
+      - name: owner_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('crm_db__users')
+                field: user_id
+              config:
+                severity: warn
+      - name: subject
+      - name: description
+      - name: category
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['billing', 'technical', 'onboarding', 'feature_request', 'access']
+      - name: priority
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['low', 'medium', 'high', 'urgent']
+      - name: status
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['new', 'in_progress', 'waiting_customer', 'resolved', 'closed']
+      - name: channel
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['email', 'phone', 'chat', 'portal']
+      - name: opened_at
+      - name: first_response_at
+      - name: resolved_at
+      - name: closed_at
+      - name: csat_score
+      - name: created_at
+      - name: updated_at
+      - name: _cdc_lsn
+      - name: _cdc_updated_at

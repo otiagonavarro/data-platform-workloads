@@ -1,0 +1,227 @@
+# Data contract ODCS v3.1.0. GERADO por catalog/openmetadata/scripts/contracts.py generate
+# a partir do dbt (descrições, tipos, meta e testes). Altere o modelo dbt, não este arquivo.
+apiVersion: v3.1.0
+kind: DataContract
+id: crm-lakehouse-source-aligned-crm-db--contacts
+name: crm_db__contacts
+version: 1.0.0
+status: active
+domain: crm
+dataProduct: crm_operational_state
+tenant: data-platform
+tags:
+- crm
+- source_aligned
+- crm
+description:
+  purpose: Source-aligned | estado corrente de crm.contacts (CDC Airbyte). Pessoas de contato nas contas.
+  usage: 'Consumo via Trino: SELECT ... FROM lakehouse.source_aligned.crm_db__contacts'
+  limitations: Dados sintéticos gerados pelo crm-synth; não usar para decisões reais.
+servers:
+- server: lakehouse-trino-local
+  type: trino
+  environment: local
+  host: trino
+  port: 8080
+  catalog: lakehouse
+  schema: source_aligned
+  description: Iceberg (RustFS + Lakekeeper) via Trino
+schema:
+- name: crm_db__contacts
+  physicalName: crm_db__contacts
+  physicalType: table
+  logicalType: object
+  businessName: contacts
+  description: Source-aligned | estado corrente de crm.contacts (CDC Airbyte). Pessoas de contato nas contas.
+  properties:
+  - name: contact_id
+    logicalType: string
+    physicalType: varchar
+    required: true
+    unique: true
+    primaryKey: true
+    primaryKeyPosition: 1
+    quality:
+    - name: relationships_crm_db__activities_contact_id__contact_id__ref_crm_db__contacts_
+      type: sql
+      dimension: consistency
+      mustBe: 0
+      description: contact_id deve existir em crm_db__contacts.contact_id
+      query: SELECT count(*) FROM lakehouse.source_aligned.crm_db__contacts c LEFT JOIN lakehouse.source_aligned.crm_db__contacts
+        p ON c.contact_id = p.contact_id WHERE c.contact_id IS NOT NULL AND p.contact_id IS NULL
+      severity: warning
+      customProperties:
+      - property: dbtTest
+        value: test.crm_lakehouse.relationships_crm_db__activities_contact_id__contact_id__ref_crm_db__contacts_.3a1d2851af
+    - name: relationships_crm_db__cases_contact_id__contact_id__ref_crm_db__contacts_
+      type: sql
+      dimension: consistency
+      mustBe: 0
+      description: contact_id deve existir em crm_db__contacts.contact_id
+      query: SELECT count(*) FROM lakehouse.source_aligned.crm_db__contacts c LEFT JOIN lakehouse.source_aligned.crm_db__contacts
+        p ON c.contact_id = p.contact_id WHERE c.contact_id IS NOT NULL AND p.contact_id IS NULL
+      severity: warning
+      customProperties:
+      - property: dbtTest
+        value: test.crm_lakehouse.relationships_crm_db__cases_contact_id__contact_id__ref_crm_db__contacts_.c897b6ecda
+    - name: relationships_crm_db__campaign_members_contact_id__contact_id__ref_crm_db__contacts_
+      type: sql
+      dimension: consistency
+      mustBe: 0
+      description: contact_id deve existir em crm_db__contacts.contact_id
+      query: SELECT count(*) FROM lakehouse.source_aligned.crm_db__contacts c LEFT JOIN lakehouse.source_aligned.crm_db__contacts
+        p ON c.contact_id = p.contact_id WHERE c.contact_id IS NOT NULL AND p.contact_id IS NULL
+      severity: warning
+      customProperties:
+      - property: dbtTest
+        value: test.crm_lakehouse.relationships_crm_db__campaign_members_contact_id__contact_id__ref_crm_db__contacts_.291d2bb933
+    - name: unique_crm_db__contacts_contact_id
+      type: library
+      metric: duplicateValues
+      mustBe: 0
+      dimension: uniqueness
+      severity: error
+      customProperties:
+      - property: dbtTest
+        value: test.crm_lakehouse.unique_crm_db__contacts_contact_id.72d38d092c
+    - name: not_null_crm_db__contacts_contact_id
+      type: library
+      metric: nullValues
+      mustBe: 0
+      dimension: completeness
+      severity: error
+      customProperties:
+      - property: dbtTest
+        value: test.crm_lakehouse.not_null_crm_db__contacts_contact_id.2534ec9219
+  - name: account_id
+    logicalType: string
+    physicalType: varchar
+    required: true
+    quality:
+    - name: not_null_crm_db__contacts_account_id
+      type: library
+      metric: nullValues
+      mustBe: 0
+      dimension: completeness
+      severity: error
+      customProperties:
+      - property: dbtTest
+        value: test.crm_lakehouse.not_null_crm_db__contacts_account_id.e0fd62a931
+    - name: relationships_crm_db__contacts_account_id__account_id__ref_crm_db__accounts_
+      type: sql
+      dimension: consistency
+      mustBe: 0
+      description: account_id deve existir em crm_db__accounts.account_id
+      query: SELECT count(*) FROM lakehouse.source_aligned.crm_db__contacts c LEFT JOIN lakehouse.source_aligned.crm_db__accounts
+        p ON c.account_id = p.account_id WHERE c.account_id IS NOT NULL AND p.account_id IS NULL
+      severity: warning
+      customProperties:
+      - property: dbtTest
+        value: test.crm_lakehouse.relationships_crm_db__contacts_account_id__account_id__ref_crm_db__accounts_.6bc4cb7fc0
+  - name: first_name
+    logicalType: string
+    physicalType: varchar
+    classification: restricted
+    tags:
+    - pii
+  - name: last_name
+    logicalType: string
+    physicalType: varchar
+    classification: restricted
+    tags:
+    - pii
+  - name: email
+    logicalType: string
+    physicalType: varchar
+    classification: restricted
+    tags:
+    - pii
+  - name: phone
+    logicalType: string
+    physicalType: varchar
+    classification: restricted
+    tags:
+    - pii
+  - name: job_title
+    logicalType: string
+    physicalType: varchar
+  - name: is_primary
+    logicalType: boolean
+    physicalType: boolean
+  - name: owner_id
+    logicalType: string
+    physicalType: varchar
+    required: true
+    quality:
+    - name: not_null_crm_db__contacts_owner_id
+      type: library
+      metric: nullValues
+      mustBe: 0
+      dimension: completeness
+      severity: error
+      customProperties:
+      - property: dbtTest
+        value: test.crm_lakehouse.not_null_crm_db__contacts_owner_id.9204a1d691
+    - name: relationships_crm_db__contacts_owner_id__user_id__ref_crm_db__users_
+      type: sql
+      dimension: consistency
+      mustBe: 0
+      description: owner_id deve existir em crm_db__users.user_id
+      query: SELECT count(*) FROM lakehouse.source_aligned.crm_db__contacts c LEFT JOIN lakehouse.source_aligned.crm_db__users
+        p ON c.owner_id = p.user_id WHERE c.owner_id IS NOT NULL AND p.user_id IS NULL
+      severity: warning
+      customProperties:
+      - property: dbtTest
+        value: test.crm_lakehouse.relationships_crm_db__contacts_owner_id__user_id__ref_crm_db__users_.b74186cd8a
+  - name: created_at
+    logicalType: timestamp
+    physicalType: timestamp(6) with time zone
+  - name: updated_at
+    logicalType: timestamp
+    physicalType: timestamp(6) with time zone
+  - name: _is_deleted
+    logicalType: boolean
+    physicalType: boolean
+  - name: _cdc_lsn
+    logicalType: integer
+    physicalType: bigint
+  - name: _cdc_updated_at
+    logicalType: timestamp
+    physicalType: timestamp(6) with time zone
+  - name: _extracted_at
+    logicalType: timestamp
+    physicalType: timestamp(6) with time zone
+  quality:
+  - name: crm_db__contacts__not_empty
+    type: library
+    metric: rowCount
+    mustBeGreaterThan: 0
+    dimension: completeness
+    severity: error
+team:
+  name: data-platform
+  members:
+  - username: data-platform
+    role: owner
+slaProperties:
+- property: latency
+  value: 1
+  unit: h
+  description: landing -> source_aligned
+- property: frequency
+  value: 30
+  unit: m
+  description: disparado por novos dados na landing
+- property: retention
+  value: 365
+  unit: d
+customProperties:
+- property: layer
+  value: source_aligned
+- property: dbtModel
+  value: model.crm_lakehouse.crm_db__contacts
+- property: sourceSystem
+  value: crm_postgres
+authoritativeDefinitions:
+- type: implementation
+  url: transformation/dbt/models/source_aligned/crm_db/crm_db__contacts.sql

@@ -1,0 +1,193 @@
+# Data contract ODCS v3.1.0. GERADO por catalog/openmetadata/scripts/contracts.py generate
+# a partir do dbt (descrições, tipos, meta e testes). Altere o modelo dbt, não este arquivo.
+apiVersion: v3.1.0
+kind: DataContract
+id: crm-lakehouse-consumer-aligned-customer--account-360
+name: customer__account_360
+version: 1.0.0
+status: active
+domain: customer
+dataProduct: account_360
+tenant: data-platform
+tags:
+- crm
+- consumer_aligned
+- customer
+description:
+  purpose: Consumer-aligned (customer) | visão 360 da conta com health status.
+  usage: 'Consumo via Trino: SELECT ... FROM lakehouse.consumer_aligned.customer__account_360'
+  limitations: Dados sintéticos gerados pelo crm-synth; não usar para decisões reais.
+servers:
+- server: lakehouse-trino-local
+  type: trino
+  environment: local
+  host: trino
+  port: 8080
+  catalog: lakehouse
+  schema: consumer_aligned
+  description: Iceberg (RustFS + Lakekeeper) via Trino
+schema:
+- name: customer__account_360
+  physicalName: customer__account_360
+  physicalType: table
+  logicalType: object
+  businessName: account 360
+  description: Consumer-aligned (customer) | visão 360 da conta com health status.
+  properties:
+  - name: account_id
+    logicalType: string
+    physicalType: varchar
+    required: true
+    unique: true
+    primaryKey: true
+    primaryKeyPosition: 1
+    quality:
+    - name: unique_customer__account_360_account_id
+      type: library
+      metric: duplicateValues
+      mustBe: 0
+      dimension: uniqueness
+      severity: error
+      customProperties:
+      - property: dbtTest
+        value: test.crm_lakehouse.unique_customer__account_360_account_id.fa9d89dd30
+    - name: not_null_customer__account_360_account_id
+      type: library
+      metric: nullValues
+      mustBe: 0
+      dimension: completeness
+      severity: error
+      customProperties:
+      - property: dbtTest
+        value: test.crm_lakehouse.not_null_customer__account_360_account_id.62b393b9cd
+  - name: account_name
+    logicalType: string
+    physicalType: varchar
+  - name: industry
+    logicalType: string
+    physicalType: varchar
+  - name: segment
+    logicalType: string
+    physicalType: varchar
+  - name: account_status
+    logicalType: string
+    physicalType: varchar
+  - name: billing_city
+    logicalType: string
+    physicalType: varchar
+  - name: billing_state
+    logicalType: string
+    physicalType: varchar
+  - name: employee_count
+    logicalType: integer
+    physicalType: integer
+  - name: annual_revenue
+    logicalType: number
+    physicalType: decimal(18,2)
+  - name: owner_name
+    logicalType: string
+    physicalType: varchar
+  - name: owner_team
+    logicalType: string
+    physicalType: varchar
+  - name: contacts
+    logicalType: integer
+    physicalType: bigint
+  - name: open_opportunities
+    logicalType: integer
+    physicalType: bigint
+  - name: open_pipeline_amount
+    logicalType: number
+    physicalType: decimal(38,2)
+  - name: won_opportunities
+    logicalType: integer
+    physicalType: bigint
+  - name: lifetime_won_amount
+    logicalType: number
+    physicalType: decimal(38,2)
+  - name: last_won_at
+    logicalType: timestamp
+    physicalType: timestamp(6) with time zone
+  - name: orders
+    logicalType: integer
+    physicalType: bigint
+  - name: booked_revenue
+    logicalType: number
+    physicalType: decimal(38,2)
+  - name: last_order_at
+    logicalType: timestamp
+    physicalType: timestamp(6) with time zone
+  - name: total_cases
+    logicalType: integer
+    physicalType: bigint
+  - name: open_cases
+    logicalType: integer
+    physicalType: bigint
+  - name: open_critical_cases
+    logicalType: integer
+    physicalType: bigint
+  - name: avg_csat
+    logicalType: number
+    physicalType: double
+  - name: last_activity_at
+    logicalType: timestamp
+    physicalType: timestamp(6) with time zone
+  - name: activities_last_90d
+    logicalType: integer
+    physicalType: bigint
+  - name: health_status
+    logicalType: string
+    physicalType: varchar
+    quality:
+    - name: accepted_values_customer__account_360_health_status__healthy__at_risk__disengaged__churned
+      type: library
+      metric: invalidValues
+      arguments:
+        validValues:
+        - healthy
+        - at_risk
+        - disengaged
+        - churned
+      mustBe: 0
+      dimension: conformity
+      severity: error
+      customProperties:
+      - property: dbtTest
+        value: test.crm_lakehouse.accepted_values_customer__account_360_health_status__healthy__at_risk__disengaged__churned.3c9560c76b
+  - name: account_created_at
+    logicalType: timestamp
+    physicalType: timestamp(6) with time zone
+  quality:
+  - name: customer__account_360__not_empty
+    type: library
+    metric: rowCount
+    mustBeGreaterThan: 0
+    dimension: completeness
+    severity: error
+team:
+  name: customer-success
+  members:
+  - username: customer-success
+    role: owner
+slaProperties:
+- property: latency
+  value: 2
+  unit: h
+  description: landing -> consumer_aligned
+- property: frequency
+  value: 30
+  unit: m
+  description: após cada build do source_aligned
+- property: retention
+  value: 365
+  unit: d
+customProperties:
+- property: layer
+  value: consumer_aligned
+- property: dbtModel
+  value: model.crm_lakehouse.customer__account_360
+- property: sourceSystem
+  value: lakehouse
+authoritativeDefinitions:
+- type: implementation
+  url: transformation/dbt/models/consumer_aligned/customer/customer__account_360.sql

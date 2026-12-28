@@ -1,0 +1,23 @@
+# Recebe métricas OTLP (RustFS e Airflow) e expõe no formato Prometheus em :8889.
+receivers:
+  otlp:
+    protocols:
+      grpc: {endpoint: 0.0.0.0:4317}
+      http: {endpoint: 0.0.0.0:4318}
+
+processors:
+  batch: {}
+
+exporters:
+  prometheus:
+    endpoint: 0.0.0.0:8889
+    # service.name vira o label "job"; demais atributos de recurso viram labels
+    resource_to_telemetry_conversion: {enabled: false}
+    enable_open_metrics: true
+
+service:
+  pipelines:
+    metrics:
+      receivers: [otlp]
+      processors: [batch]
+      exporters: [prometheus]

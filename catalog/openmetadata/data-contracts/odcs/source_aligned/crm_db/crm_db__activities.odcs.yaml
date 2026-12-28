@@ -1,0 +1,245 @@
+# Data contract ODCS v3.1.0. GERADO por catalog/openmetadata/scripts/contracts.py generate
+# a partir do dbt (descrições, tipos, meta e testes). Altere o modelo dbt, não este arquivo.
+apiVersion: v3.1.0
+kind: DataContract
+id: crm-lakehouse-source-aligned-crm-db--activities
+name: crm_db__activities
+version: 1.0.0
+status: active
+domain: crm
+dataProduct: crm_operational_state
+tenant: data-platform
+tags:
+- crm
+- source_aligned
+- crm
+description:
+  purpose: Source-aligned | estado corrente de crm.activities (CDC Airbyte). Atividades (ligações, e-mails, reuniões, tarefas).
+  usage: 'Consumo via Trino: SELECT ... FROM lakehouse.source_aligned.crm_db__activities'
+  limitations: Dados sintéticos gerados pelo crm-synth; não usar para decisões reais.
+servers:
+- server: lakehouse-trino-local
+  type: trino
+  environment: local
+  host: trino
+  port: 8080
+  catalog: lakehouse
+  schema: source_aligned
+  description: Iceberg (RustFS + Lakekeeper) via Trino
+schema:
+- name: crm_db__activities
+  physicalName: crm_db__activities
+  physicalType: table
+  logicalType: object
+  businessName: activities
+  description: Source-aligned | estado corrente de crm.activities (CDC Airbyte). Atividades (ligações, e-mails, reuniões,
+    tarefas).
+  properties:
+  - name: activity_id
+    logicalType: string
+    physicalType: varchar
+    required: true
+    unique: true
+    primaryKey: true
+    primaryKeyPosition: 1
+    quality:
+    - name: unique_crm_db__activities_activity_id
+      type: library
+      metric: duplicateValues
+      mustBe: 0
+      dimension: uniqueness
+      severity: error
+      customProperties:
+      - property: dbtTest
+        value: test.crm_lakehouse.unique_crm_db__activities_activity_id.43a1d7ba0d
+    - name: not_null_crm_db__activities_activity_id
+      type: library
+      metric: nullValues
+      mustBe: 0
+      dimension: completeness
+      severity: error
+      customProperties:
+      - property: dbtTest
+        value: test.crm_lakehouse.not_null_crm_db__activities_activity_id.2fe912bc10
+  - name: activity_type
+    logicalType: string
+    physicalType: varchar
+    quality:
+    - name: accepted_values_crm_db__activities_activity_type__call__email__meeting__task__note
+      type: library
+      metric: invalidValues
+      arguments:
+        validValues:
+        - call
+        - email
+        - meeting
+        - task
+        - note
+      mustBe: 0
+      dimension: conformity
+      severity: error
+      customProperties:
+      - property: dbtTest
+        value: test.crm_lakehouse.accepted_values_crm_db__activities_activity_type__call__email__meeting__task__note.afa4b29793
+  - name: subject
+    logicalType: string
+    physicalType: varchar
+  - name: related_entity
+    logicalType: string
+    physicalType: varchar
+    quality:
+    - name: accepted_values_crm_db__activities_related_entity__lead__opportunity__account__case
+      type: library
+      metric: invalidValues
+      arguments:
+        validValues:
+        - lead
+        - opportunity
+        - account
+        - case
+      mustBe: 0
+      dimension: conformity
+      severity: error
+      customProperties:
+      - property: dbtTest
+        value: test.crm_lakehouse.accepted_values_crm_db__activities_related_entity__lead__opportunity__account__case.eac6fbc4fa
+  - name: related_id
+    logicalType: string
+    physicalType: varchar
+  - name: account_id
+    logicalType: string
+    physicalType: varchar
+    quality:
+    - name: relationships_crm_db__activities_account_id__account_id__ref_crm_db__accounts_
+      type: sql
+      dimension: consistency
+      mustBe: 0
+      description: account_id deve existir em crm_db__accounts.account_id
+      query: SELECT count(*) FROM lakehouse.source_aligned.crm_db__activities c LEFT JOIN lakehouse.source_aligned.crm_db__accounts
+        p ON c.account_id = p.account_id WHERE c.account_id IS NOT NULL AND p.account_id IS NULL
+      severity: warning
+      customProperties:
+      - property: dbtTest
+        value: test.crm_lakehouse.relationships_crm_db__activities_account_id__account_id__ref_crm_db__accounts_.314f8c9ad2
+  - name: contact_id
+    logicalType: string
+    physicalType: varchar
+    quality:
+    - name: relationships_crm_db__activities_contact_id__contact_id__ref_crm_db__contacts_
+      type: sql
+      dimension: consistency
+      mustBe: 0
+      description: contact_id deve existir em crm_db__contacts.contact_id
+      query: SELECT count(*) FROM lakehouse.source_aligned.crm_db__activities c LEFT JOIN lakehouse.source_aligned.crm_db__contacts
+        p ON c.contact_id = p.contact_id WHERE c.contact_id IS NOT NULL AND p.contact_id IS NULL
+      severity: warning
+      customProperties:
+      - property: dbtTest
+        value: test.crm_lakehouse.relationships_crm_db__activities_contact_id__contact_id__ref_crm_db__contacts_.3a1d2851af
+  - name: owner_id
+    logicalType: string
+    physicalType: varchar
+    required: true
+    quality:
+    - name: not_null_crm_db__activities_owner_id
+      type: library
+      metric: nullValues
+      mustBe: 0
+      dimension: completeness
+      severity: error
+      customProperties:
+      - property: dbtTest
+        value: test.crm_lakehouse.not_null_crm_db__activities_owner_id.9d0d092520
+    - name: relationships_crm_db__activities_owner_id__user_id__ref_crm_db__users_
+      type: sql
+      dimension: consistency
+      mustBe: 0
+      description: owner_id deve existir em crm_db__users.user_id
+      query: SELECT count(*) FROM lakehouse.source_aligned.crm_db__activities c LEFT JOIN lakehouse.source_aligned.crm_db__users
+        p ON c.owner_id = p.user_id WHERE c.owner_id IS NOT NULL AND p.user_id IS NULL
+      severity: warning
+      customProperties:
+      - property: dbtTest
+        value: test.crm_lakehouse.relationships_crm_db__activities_owner_id__user_id__ref_crm_db__users_.aa555e4840
+  - name: status
+    logicalType: string
+    physicalType: varchar
+    quality:
+    - name: accepted_values_crm_db__activities_status__planned__completed__cancelled
+      type: library
+      metric: invalidValues
+      arguments:
+        validValues:
+        - planned
+        - completed
+        - cancelled
+      mustBe: 0
+      dimension: conformity
+      severity: error
+      customProperties:
+      - property: dbtTest
+        value: test.crm_lakehouse.accepted_values_crm_db__activities_status__planned__completed__cancelled.b7b45a5b41
+  - name: due_at
+    logicalType: timestamp
+    physicalType: timestamp(6) with time zone
+  - name: completed_at
+    logicalType: timestamp
+    physicalType: timestamp(6) with time zone
+  - name: duration_minutes
+    logicalType: integer
+    physicalType: integer
+  - name: outcome
+    logicalType: string
+    physicalType: varchar
+  - name: created_at
+    logicalType: timestamp
+    physicalType: timestamp(6) with time zone
+  - name: updated_at
+    logicalType: timestamp
+    physicalType: timestamp(6) with time zone
+  - name: _is_deleted
+    logicalType: boolean
+    physicalType: boolean
+  - name: _cdc_lsn
+    logicalType: integer
+    physicalType: bigint
+  - name: _cdc_updated_at
+    logicalType: timestamp
+    physicalType: timestamp(6) with time zone
+  - name: _extracted_at
+    logicalType: timestamp
+    physicalType: timestamp(6) with time zone
+  quality:
+  - name: crm_db__activities__not_empty
+    type: library
+    metric: rowCount
+    mustBeGreaterThan: 0
+    dimension: completeness
+    severity: error
+team:
+  name: data-platform
+  members:
+  - username: data-platform
+    role: owner
+slaProperties:
+- property: latency
+  value: 1
+  unit: h
+  description: landing -> source_aligned
+- property: frequency
+  value: 30
+  unit: m
+  description: disparado por novos dados na landing
+- property: retention
+  value: 365
+  unit: d
+customProperties:
+- property: layer
+  value: source_aligned
+- property: dbtModel
+  value: model.crm_lakehouse.crm_db__activities
+- property: sourceSystem
+  value: crm_postgres
+authoritativeDefinitions:
+- type: implementation
+  url: transformation/dbt/models/source_aligned/crm_db/crm_db__activities.sql

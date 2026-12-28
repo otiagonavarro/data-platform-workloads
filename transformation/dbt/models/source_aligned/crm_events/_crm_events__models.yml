@@ -1,0 +1,159 @@
+version: 2
+
+models:
+  - name: crm_events__team_events
+    description: "Source-aligned | log de eventos de domínio do tópico crm.organization.team.v1 (event-carried state transfer)."
+    config:
+      meta: {domain: organization, layer: source_aligned, source_system: crm_redpanda, topic: "crm.organization.team.v1"}
+    columns:
+      - name: event_id
+        data_tests: [unique, not_null]
+      - name: event_type
+        data_tests: [not_null]
+      - name: event_time
+      - name: team_id
+        data_tests: [not_null]
+  - name: crm_events__user_events
+    description: "Source-aligned | log de eventos de domínio do tópico crm.organization.user.v1 (event-carried state transfer)."
+    config:
+      meta: {domain: organization, layer: source_aligned, source_system: crm_redpanda, topic: "crm.organization.user.v1"}
+    columns:
+      - name: event_id
+        data_tests: [unique, not_null]
+      - name: event_type
+        data_tests: [not_null]
+      - name: event_time
+      - name: user_id
+        data_tests: [not_null]
+  - name: crm_events__account_events
+    description: "Source-aligned | log de eventos de domínio do tópico crm.customer.account.v1 (event-carried state transfer)."
+    config:
+      meta: {domain: customer, layer: source_aligned, source_system: crm_redpanda, topic: "crm.customer.account.v1"}
+    columns:
+      - name: event_id
+        data_tests: [unique, not_null]
+      - name: event_type
+        data_tests: [not_null]
+      - name: event_time
+      - name: account_id
+        data_tests: [not_null]
+  - name: crm_events__contact_events
+    description: "Source-aligned | log de eventos de domínio do tópico crm.customer.contact.v1 (event-carried state transfer)."
+    config:
+      meta: {domain: customer, layer: source_aligned, source_system: crm_redpanda, topic: "crm.customer.contact.v1"}
+    columns:
+      - name: event_id
+        data_tests: [unique, not_null]
+      - name: event_type
+        data_tests: [not_null]
+      - name: event_time
+      - name: contact_id
+        data_tests: [not_null]
+  - name: crm_events__product_events
+    description: "Source-aligned | log de eventos de domínio do tópico crm.product.product.v1 (event-carried state transfer)."
+    config:
+      meta: {domain: product, layer: source_aligned, source_system: crm_redpanda, topic: "crm.product.product.v1"}
+    columns:
+      - name: event_id
+        data_tests: [unique, not_null]
+      - name: event_type
+        data_tests: [not_null]
+      - name: event_time
+      - name: product_id
+        data_tests: [not_null]
+  - name: crm_events__campaign_events
+    description: "Source-aligned | log de eventos de domínio do tópico crm.marketing.campaign.v1 (event-carried state transfer)."
+    config:
+      meta: {domain: marketing, layer: source_aligned, source_system: crm_redpanda, topic: "crm.marketing.campaign.v1"}
+    columns:
+      - name: event_id
+        data_tests: [unique, not_null]
+      - name: event_type
+        data_tests: [not_null]
+      - name: event_time
+      - name: campaign_id
+        data_tests: [not_null]
+  - name: crm_events__lead_events
+    description: "Source-aligned | log de eventos de domínio do tópico crm.sales.lead.v1 (event-carried state transfer)."
+    config:
+      meta: {domain: sales, layer: source_aligned, source_system: crm_redpanda, topic: "crm.sales.lead.v1"}
+    columns:
+      - name: event_id
+        data_tests: [unique, not_null]
+      - name: event_type
+        data_tests: [not_null]
+      - name: event_time
+      - name: lead_id
+        data_tests: [not_null]
+  - name: crm_events__campaign_member_events
+    description: "Source-aligned | log de eventos de domínio do tópico crm.marketing.campaign_member.v1 (event-carried state transfer)."
+    config:
+      meta: {domain: marketing, layer: source_aligned, source_system: crm_redpanda, topic: "crm.marketing.campaign_member.v1"}
+    columns:
+      - name: event_id
+        data_tests: [unique, not_null]
+      - name: event_type
+        data_tests: [not_null]
+      - name: event_time
+      - name: campaign_member_id
+        data_tests: [not_null]
+  - name: crm_events__opportunity_events
+    description: "Source-aligned | log de eventos de domínio do tópico crm.sales.opportunity.v1 (event-carried state transfer)."
+    config:
+      meta: {domain: sales, layer: source_aligned, source_system: crm_redpanda, topic: "crm.sales.opportunity.v1"}
+    columns:
+      - name: event_id
+        data_tests: [unique, not_null]
+      - name: event_type
+        data_tests: [not_null]
+      - name: event_time
+      - name: opportunity_id
+        data_tests: [not_null]
+  - name: crm_events__opportunity_line_item_events
+    description: "Source-aligned | log de eventos de domínio do tópico crm.sales.opportunity_line_item.v1 (event-carried state transfer)."
+    config:
+      meta: {domain: sales, layer: source_aligned, source_system: crm_redpanda, topic: "crm.sales.opportunity_line_item.v1"}
+    columns:
+      - name: event_id
+        data_tests: [unique, not_null]
+      - name: event_type
+        data_tests: [not_null]
+      - name: event_time
+      - name: line_item_id
+        data_tests: [not_null]
+  - name: crm_events__order_events
+    description: "Source-aligned | log de eventos de domínio do tópico crm.sales.order.v1 (event-carried state transfer)."
+    config:
+      meta: {domain: sales, layer: source_aligned, source_system: crm_redpanda, topic: "crm.sales.order.v1"}
+    columns:
+      - name: event_id
+        data_tests: [unique, not_null]
+      - name: event_type
+        data_tests: [not_null]
+      - name: event_time
+      - name: order_id
+        data_tests: [not_null]
+  - name: crm_events__activity_events
+    description: "Source-aligned | log de eventos de domínio do tópico crm.engagement.activity.v1 (event-carried state transfer)."
+    config:
+      meta: {domain: engagement, layer: source_aligned, source_system: crm_redpanda, topic: "crm.engagement.activity.v1"}
+    columns:
+      - name: event_id
+        data_tests: [unique, not_null]
+      - name: event_type
+        data_tests: [not_null]
+      - name: event_time
+      - name: activity_id
+        data_tests: [not_null]
+  - name: crm_events__case_events
+    description: "Source-aligned | log de eventos de domínio do tópico crm.service.case.v1 (event-carried state transfer)."
+    config:
+      meta: {domain: service, layer: source_aligned, source_system: crm_redpanda, topic: "crm.service.case.v1"}
+    columns:
+      - name: event_id
+        data_tests: [unique, not_null]
+      - name: event_type
+        data_tests: [not_null]
+      - name: event_time
+      - name: case_id
+        data_tests: [not_null]

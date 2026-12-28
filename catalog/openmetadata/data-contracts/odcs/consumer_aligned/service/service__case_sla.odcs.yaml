@@ -1,0 +1,159 @@
+# Data contract ODCS v3.1.0. GERADO por catalog/openmetadata/scripts/contracts.py generate
+# a partir do dbt (descrições, tipos, meta e testes). Altere o modelo dbt, não este arquivo.
+apiVersion: v3.1.0
+kind: DataContract
+id: crm-lakehouse-consumer-aligned-service--case-sla
+name: service__case_sla
+version: 1.0.0
+status: active
+domain: service
+dataProduct: case_sla
+tenant: data-platform
+tags:
+- crm
+- consumer_aligned
+- service
+description:
+  purpose: Consumer-aligned (service) | SLA de primeira resposta e resolução por chamado.
+  usage: 'Consumo via Trino: SELECT ... FROM lakehouse.consumer_aligned.service__case_sla'
+  limitations: Dados sintéticos gerados pelo crm-synth; não usar para decisões reais.
+servers:
+- server: lakehouse-trino-local
+  type: trino
+  environment: local
+  host: trino
+  port: 8080
+  catalog: lakehouse
+  schema: consumer_aligned
+  description: Iceberg (RustFS + Lakekeeper) via Trino
+schema:
+- name: service__case_sla
+  physicalName: service__case_sla
+  physicalType: table
+  logicalType: object
+  businessName: case sla
+  description: Consumer-aligned (service) | SLA de primeira resposta e resolução por chamado.
+  properties:
+  - name: case_id
+    logicalType: string
+    physicalType: varchar
+    required: true
+    unique: true
+    primaryKey: true
+    primaryKeyPosition: 1
+    quality:
+    - name: unique_service__case_sla_case_id
+      type: library
+      metric: duplicateValues
+      mustBe: 0
+      dimension: uniqueness
+      severity: error
+      customProperties:
+      - property: dbtTest
+        value: test.crm_lakehouse.unique_service__case_sla_case_id.0a7bdffdac
+    - name: not_null_service__case_sla_case_id
+      type: library
+      metric: nullValues
+      mustBe: 0
+      dimension: completeness
+      severity: error
+      customProperties:
+      - property: dbtTest
+        value: test.crm_lakehouse.not_null_service__case_sla_case_id.c4a1ae4f6d
+  - name: case_number
+    logicalType: string
+    physicalType: varchar
+  - name: account_id
+    logicalType: string
+    physicalType: varchar
+  - name: account_name
+    logicalType: string
+    physicalType: varchar
+  - name: account_segment
+    logicalType: string
+    physicalType: varchar
+  - name: owner_id
+    logicalType: string
+    physicalType: varchar
+  - name: owner_name
+    logicalType: string
+    physicalType: varchar
+  - name: category
+    logicalType: string
+    physicalType: varchar
+  - name: priority
+    logicalType: string
+    physicalType: varchar
+  - name: channel
+    logicalType: string
+    physicalType: varchar
+  - name: status
+    logicalType: string
+    physicalType: varchar
+  - name: opened_at
+    logicalType: timestamp
+    physicalType: timestamp(6) with time zone
+  - name: first_response_at
+    logicalType: timestamp
+    physicalType: timestamp(6) with time zone
+  - name: resolved_at
+    logicalType: timestamp
+    physicalType: timestamp(6) with time zone
+  - name: closed_at
+    logicalType: timestamp
+    physicalType: timestamp(6) with time zone
+  - name: csat_score
+    logicalType: integer
+    physicalType: integer
+  - name: sla_first_response_minutes
+    logicalType: integer
+    physicalType: integer
+  - name: sla_resolution_hours
+    logicalType: integer
+    physicalType: integer
+  - name: first_response_minutes
+    logicalType: integer
+    physicalType: bigint
+  - name: resolution_hours
+    logicalType: number
+    physicalType: double
+  - name: is_first_response_sla_breached
+    logicalType: boolean
+    physicalType: boolean
+  - name: is_resolution_sla_breached
+    logicalType: boolean
+    physicalType: boolean
+  quality:
+  - name: service__case_sla__not_empty
+    type: library
+    metric: rowCount
+    mustBeGreaterThan: 0
+    dimension: completeness
+    severity: error
+team:
+  name: support-ops
+  members:
+  - username: support-ops
+    role: owner
+slaProperties:
+- property: latency
+  value: 2
+  unit: h
+  description: landing -> consumer_aligned
+- property: frequency
+  value: 30
+  unit: m
+  description: após cada build do source_aligned
+- property: retention
+  value: 365
+  unit: d
+customProperties:
+- property: layer
+  value: consumer_aligned
+- property: dbtModel
+  value: model.crm_lakehouse.service__case_sla
+- property: sourceSystem
+  value: lakehouse
+authoritativeDefinitions:
+- type: implementation
+  url: transformation/dbt/models/consumer_aligned/service/service__case_sla.sql

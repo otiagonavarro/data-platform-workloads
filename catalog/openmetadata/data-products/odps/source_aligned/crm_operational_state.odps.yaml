@@ -1,0 +1,95 @@
+# Data product ODPS v1.1.0 (Bitol). Output ports referenciam contratos ODCS em ../../data-contracts/odcs.
+apiVersion: v1.1.0
+kind: DataProduct
+id: crm-lakehouse-crm-operational-state
+name: crm_operational_state
+version: 1.0.0
+status: active
+domain: crm
+tenant: data-platform
+tags:
+- crm
+- source_aligned
+- crm
+description:
+  purpose: Estado corrente de cada entidade do CRM, fiel ao OLTP, reconstruído a partir do CDC (Airbyte/pgoutput) com soft
+    delete.
+  usage: Base para produtos consumer-aligned que precisam do estado atual (contas, oportunidades, chamados...).
+  limitations: Latência de até 1h em relação ao OLTP; sem histórico de transições (use crm_domain_events).
+outputPorts:
+- name: crm_db__accounts
+  description: Tabela Iceberg lakehouse.source_aligned.crm_db__accounts
+  type: tables
+  version: 1.0.0
+  contractId: crm-lakehouse-source-aligned-crm-db--accounts
+- name: crm_db__activities
+  description: Tabela Iceberg lakehouse.source_aligned.crm_db__activities
+  type: tables
+  version: 1.0.0
+  contractId: crm-lakehouse-source-aligned-crm-db--activities
+- name: crm_db__campaign_members
+  description: Tabela Iceberg lakehouse.source_aligned.crm_db__campaign_members
+  type: tables
+  version: 1.0.0
+  contractId: crm-lakehouse-source-aligned-crm-db--campaign-members
+- name: crm_db__campaigns
+  description: Tabela Iceberg lakehouse.source_aligned.crm_db__campaigns
+  type: tables
+  version: 1.0.0
+  contractId: crm-lakehouse-source-aligned-crm-db--campaigns
+- name: crm_db__cases
+  description: Tabela Iceberg lakehouse.source_aligned.crm_db__cases
+  type: tables
+  version: 1.0.0
+  contractId: crm-lakehouse-source-aligned-crm-db--cases
+- name: crm_db__contacts
+  description: Tabela Iceberg lakehouse.source_aligned.crm_db__contacts
+  type: tables
+  version: 1.0.0
+  contractId: crm-lakehouse-source-aligned-crm-db--contacts
+- name: crm_db__leads
+  description: Tabela Iceberg lakehouse.source_aligned.crm_db__leads
+  type: tables
+  version: 1.0.0
+  contractId: crm-lakehouse-source-aligned-crm-db--leads
+- name: crm_db__opportunities
+  description: Tabela Iceberg lakehouse.source_aligned.crm_db__opportunities
+  type: tables
+  version: 1.0.0
+  contractId: crm-lakehouse-source-aligned-crm-db--opportunities
+- name: crm_db__opportunity_line_items
+  description: Tabela Iceberg lakehouse.source_aligned.crm_db__opportunity_line_items
+  type: tables
+  version: 1.0.0
+  contractId: crm-lakehouse-source-aligned-crm-db--opportunity-line-items
+- name: crm_db__orders
+  description: Tabela Iceberg lakehouse.source_aligned.crm_db__orders
+  type: tables
+  version: 1.0.0
+  contractId: crm-lakehouse-source-aligned-crm-db--orders
+- name: crm_db__products
+  description: Tabela Iceberg lakehouse.source_aligned.crm_db__products
+  type: tables
+  version: 1.0.0
+  contractId: crm-lakehouse-source-aligned-crm-db--products
+- name: crm_db__teams
+  description: Tabela Iceberg lakehouse.source_aligned.crm_db__teams
+  type: tables
+  version: 1.0.0
+  contractId: crm-lakehouse-source-aligned-crm-db--teams
+- name: crm_db__users
+  description: Tabela Iceberg lakehouse.source_aligned.crm_db__users
+  type: tables
+  version: 1.0.0
+  contractId: crm-lakehouse-source-aligned-crm-db--users
+team:
+  name: data-platform
+  members:
+  - username: data-platform
+    role: owner
+customProperties:
+- property: layer
+  value: source_aligned
+- property: displayName
+  value: 'CRM: estado operacional (CDC)'
+productCreatedTs: '2026-12-28T00:00:00Z'

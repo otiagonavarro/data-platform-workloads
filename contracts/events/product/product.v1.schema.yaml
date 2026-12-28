@@ -1,0 +1,126 @@
+# Contrato do tópico crm.product.product.v1 (JSON Schema 2020-12 em YAML).
+# GERADO por `crm-synth contracts export` — não edite à mão.
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: urn:crm:events:product:product:v1
+$defs:
+  Product:
+    additionalProperties: false
+    description: Catálogo de produtos e serviços.
+    properties:
+      product_id:
+        format: uuid
+        title: Product Id
+        type: string
+      sku:
+        title: Sku
+        type: string
+      name:
+        title: Name
+        type: string
+      family:
+        enum:
+        - platform
+        - add_on
+        - services
+        - support
+        title: Family
+        type: string
+      unit_price:
+        anyOf:
+        - type: number
+        - type: string
+        title: Unit Price
+      currency:
+        title: Currency
+        type: string
+      billing_period:
+        enum:
+        - one_time
+        - monthly
+        - annual
+        title: Billing Period
+        type: string
+      is_active:
+        title: Is Active
+        type: boolean
+      created_at:
+        format: date-time
+        title: Created At
+        type: string
+      updated_at:
+        format: date-time
+        title: Updated At
+        type: string
+    required:
+    - product_id
+    - sku
+    - name
+    - family
+    - unit_price
+    - currency
+    - billing_period
+    - is_active
+    - created_at
+    - updated_at
+    title: Product
+    type: object
+properties:
+  specversion:
+    const: '1.0'
+    default: '1.0'
+    title: Specversion
+    type: string
+  id:
+    format: uuid
+    title: Id
+    type: string
+  source:
+    default: urn:crm:crm-synth
+    title: Source
+    type: string
+  type:
+    description: crm.<domain>.<entity>.<action>
+    title: Type
+    type: string
+  subject:
+    description: Chave primária da entidade
+    title: Subject
+    type: string
+  time:
+    format: date-time
+    title: Time
+    type: string
+  datacontenttype:
+    const: application/json
+    default: application/json
+    title: Datacontenttype
+    type: string
+  dataschema:
+    title: Dataschema
+    type: string
+  domain:
+    title: Domain
+    type: string
+  entity:
+    title: Entity
+    type: string
+  operation:
+    enum:
+    - created
+    - updated
+    - deleted
+    title: Operation
+    type: string
+  data:
+    $ref: '#/$defs/Product'
+required:
+- type
+- subject
+- time
+- dataschema
+- domain
+- entity
+- operation
+- data
+title: crm.product.product.v1
+type: object

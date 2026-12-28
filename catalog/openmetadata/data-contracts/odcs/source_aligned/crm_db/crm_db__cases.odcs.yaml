@@ -1,0 +1,281 @@
+# Data contract ODCS v3.1.0. GERADO por catalog/openmetadata/scripts/contracts.py generate
+# a partir do dbt (descrições, tipos, meta e testes). Altere o modelo dbt, não este arquivo.
+apiVersion: v3.1.0
+kind: DataContract
+id: crm-lakehouse-source-aligned-crm-db--cases
+name: crm_db__cases
+version: 1.0.0
+status: active
+domain: crm
+dataProduct: crm_operational_state
+tenant: data-platform
+tags:
+- crm
+- source_aligned
+- crm
+description:
+  purpose: Source-aligned | estado corrente de crm.cases (CDC Airbyte). Chamados de suporte / atendimento.
+  usage: 'Consumo via Trino: SELECT ... FROM lakehouse.source_aligned.crm_db__cases'
+  limitations: Dados sintéticos gerados pelo crm-synth; não usar para decisões reais.
+servers:
+- server: lakehouse-trino-local
+  type: trino
+  environment: local
+  host: trino
+  port: 8080
+  catalog: lakehouse
+  schema: source_aligned
+  description: Iceberg (RustFS + Lakekeeper) via Trino
+schema:
+- name: crm_db__cases
+  physicalName: crm_db__cases
+  physicalType: table
+  logicalType: object
+  businessName: cases
+  description: Source-aligned | estado corrente de crm.cases (CDC Airbyte). Chamados de suporte / atendimento.
+  properties:
+  - name: case_id
+    logicalType: string
+    physicalType: varchar
+    required: true
+    unique: true
+    primaryKey: true
+    primaryKeyPosition: 1
+    quality:
+    - name: unique_crm_db__cases_case_id
+      type: library
+      metric: duplicateValues
+      mustBe: 0
+      dimension: uniqueness
+      severity: error
+      customProperties:
+      - property: dbtTest
+        value: test.crm_lakehouse.unique_crm_db__cases_case_id.af8b6309f8
+    - name: not_null_crm_db__cases_case_id
+      type: library
+      metric: nullValues
+      mustBe: 0
+      dimension: completeness
+      severity: error
+      customProperties:
+      - property: dbtTest
+        value: test.crm_lakehouse.not_null_crm_db__cases_case_id.4a1c389585
+  - name: case_number
+    logicalType: string
+    physicalType: varchar
+  - name: account_id
+    logicalType: string
+    physicalType: varchar
+    required: true
+    quality:
+    - name: not_null_crm_db__cases_account_id
+      type: library
+      metric: nullValues
+      mustBe: 0
+      dimension: completeness
+      severity: error
+      customProperties:
+      - property: dbtTest
+        value: test.crm_lakehouse.not_null_crm_db__cases_account_id.c187a2499a
+    - name: relationships_crm_db__cases_account_id__account_id__ref_crm_db__accounts_
+      type: sql
+      dimension: consistency
+      mustBe: 0
+      description: account_id deve existir em crm_db__accounts.account_id
+      query: SELECT count(*) FROM lakehouse.source_aligned.crm_db__cases c LEFT JOIN lakehouse.source_aligned.crm_db__accounts
+        p ON c.account_id = p.account_id WHERE c.account_id IS NOT NULL AND p.account_id IS NULL
+      severity: warning
+      customProperties:
+      - property: dbtTest
+        value: test.crm_lakehouse.relationships_crm_db__cases_account_id__account_id__ref_crm_db__accounts_.cd6626535b
+  - name: contact_id
+    logicalType: string
+    physicalType: varchar
+    quality:
+    - name: relationships_crm_db__cases_contact_id__contact_id__ref_crm_db__contacts_
+      type: sql
+      dimension: consistency
+      mustBe: 0
+      description: contact_id deve existir em crm_db__contacts.contact_id
+      query: SELECT count(*) FROM lakehouse.source_aligned.crm_db__cases c LEFT JOIN lakehouse.source_aligned.crm_db__contacts
+        p ON c.contact_id = p.contact_id WHERE c.contact_id IS NOT NULL AND p.contact_id IS NULL
+      severity: warning
+      customProperties:
+      - property: dbtTest
+        value: test.crm_lakehouse.relationships_crm_db__cases_contact_id__contact_id__ref_crm_db__contacts_.c897b6ecda
+  - name: owner_id
+    logicalType: string
+    physicalType: varchar
+    required: true
+    quality:
+    - name: not_null_crm_db__cases_owner_id
+      type: library
+      metric: nullValues
+      mustBe: 0
+      dimension: completeness
+      severity: error
+      customProperties:
+      - property: dbtTest
+        value: test.crm_lakehouse.not_null_crm_db__cases_owner_id.21596cfc67
+    - name: relationships_crm_db__cases_owner_id__user_id__ref_crm_db__users_
+      type: sql
+      dimension: consistency
+      mustBe: 0
+      description: owner_id deve existir em crm_db__users.user_id
+      query: SELECT count(*) FROM lakehouse.source_aligned.crm_db__cases c LEFT JOIN lakehouse.source_aligned.crm_db__users
+        p ON c.owner_id = p.user_id WHERE c.owner_id IS NOT NULL AND p.user_id IS NULL
+      severity: warning
+      customProperties:
+      - property: dbtTest
+        value: test.crm_lakehouse.relationships_crm_db__cases_owner_id__user_id__ref_crm_db__users_.37868ecdf4
+  - name: subject
+    logicalType: string
+    physicalType: varchar
+  - name: description
+    logicalType: string
+    physicalType: varchar
+  - name: category
+    logicalType: string
+    physicalType: varchar
+    quality:
+    - name: accepted_values_crm_db__cases_category__billing__technical__onboarding__feature_request__access
+      type: library
+      metric: invalidValues
+      arguments:
+        validValues:
+        - billing
+        - technical
+        - onboarding
+        - feature_request
+        - access
+      mustBe: 0
+      dimension: conformity
+      severity: error
+      customProperties:
+      - property: dbtTest
+        value: test.crm_lakehouse.accepted_values_crm_db__cases_category__billing__technical__onboarding__feature_request__access.a3726bc00e
+  - name: priority
+    logicalType: string
+    physicalType: varchar
+    quality:
+    - name: accepted_values_crm_db__cases_priority__low__medium__high__urgent
+      type: library
+      metric: invalidValues
+      arguments:
+        validValues:
+        - low
+        - medium
+        - high
+        - urgent
+      mustBe: 0
+      dimension: conformity
+      severity: error
+      customProperties:
+      - property: dbtTest
+        value: test.crm_lakehouse.accepted_values_crm_db__cases_priority__low__medium__high__urgent.3b1b0ec34f
+  - name: status
+    logicalType: string
+    physicalType: varchar
+    quality:
+    - name: accepted_values_crm_db__cases_status__new__in_progress__waiting_customer__resolved__closed
+      type: library
+      metric: invalidValues
+      arguments:
+        validValues:
+        - new
+        - in_progress
+        - waiting_customer
+        - resolved
+        - closed
+      mustBe: 0
+      dimension: conformity
+      severity: error
+      customProperties:
+      - property: dbtTest
+        value: test.crm_lakehouse.accepted_values_crm_db__cases_status__new__in_progress__waiting_customer__resolved__closed.7599b120a0
+  - name: channel
+    logicalType: string
+    physicalType: varchar
+    quality:
+    - name: accepted_values_crm_db__cases_channel__email__phone__chat__portal
+      type: library
+      metric: invalidValues
+      arguments:
+        validValues:
+        - email
+        - phone
+        - chat
+        - portal
+      mustBe: 0
+      dimension: conformity
+      severity: error
+      customProperties:
+      - property: dbtTest
+        value: test.crm_lakehouse.accepted_values_crm_db__cases_channel__email__phone__chat__portal.a0e3b0030b
+  - name: opened_at
+    logicalType: timestamp
+    physicalType: timestamp(6) with time zone
+  - name: first_response_at
+    logicalType: timestamp
+    physicalType: timestamp(6) with time zone
+  - name: resolved_at
+    logicalType: timestamp
+    physicalType: timestamp(6) with time zone
+  - name: closed_at
+    logicalType: timestamp
+    physicalType: timestamp(6) with time zone
+  - name: csat_score
+    logicalType: integer
+    physicalType: integer
+  - name: created_at
+    logicalType: timestamp
+    physicalType: timestamp(6) with time zone
+  - name: updated_at
+    logicalType: timestamp
+    physicalType: timestamp(6) with time zone
+  - name: _is_deleted
+    logicalType: boolean
+    physicalType: boolean
+  - name: _cdc_lsn
+    logicalType: integer
+    physicalType: bigint
+  - name: _cdc_updated_at
+    logicalType: timestamp
+    physicalType: timestamp(6) with time zone
+  - name: _extracted_at
+    logicalType: timestamp
+    physicalType: timestamp(6) with time zone
+  quality:
+  - name: crm_db__cases__not_empty
+    type: library
+    metric: rowCount
+    mustBeGreaterThan: 0
+    dimension: completeness
+    severity: error
+team:
+  name: data-platform
+  members:
+  - username: data-platform
+    role: owner
+slaProperties:
+- property: latency
+  value: 1
+  unit: h
+  description: landing -> source_aligned
+- property: frequency
+  value: 30
+  unit: m
+  description: disparado por novos dados na landing
+- property: retention
+  value: 365
+  unit: d
+customProperties:
+- property: layer
+  value: source_aligned
+- property: dbtModel
+  value: model.crm_lakehouse.crm_db__cases
+- property: sourceSystem
+  value: crm_postgres
+authoritativeDefinitions:
+- type: implementation
+  url: transformation/dbt/models/source_aligned/crm_db/crm_db__cases.sql

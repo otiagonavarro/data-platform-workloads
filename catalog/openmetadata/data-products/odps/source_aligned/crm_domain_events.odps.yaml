@@ -1,0 +1,94 @@
+# Data product ODPS v1.1.0 (Bitol). Output ports referenciam contratos ODCS em ../../data-contracts/odcs.
+apiVersion: v1.1.0
+kind: DataProduct
+id: crm-lakehouse-crm-domain-events
+name: crm_domain_events
+version: 1.0.0
+status: active
+domain: crm
+tenant: data-platform
+tags:
+- crm
+- source_aligned
+- crm
+description:
+  purpose: Log tipado e deduplicado dos eventos de domínio do CRM (CloudEvents, event-carried state transfer).
+  usage: 'Análises de histórico e transições (ex.: tempo em cada estágio do funil).'
+  limitations: At-least-once na origem, deduplicado por event_id; ordem garantida apenas por entidade.
+outputPorts:
+- name: crm_events__account_events
+  description: Tabela Iceberg lakehouse.source_aligned.crm_events__account_events
+  type: tables
+  version: 1.0.0
+  contractId: crm-lakehouse-source-aligned-crm-events--account-events
+- name: crm_events__activity_events
+  description: Tabela Iceberg lakehouse.source_aligned.crm_events__activity_events
+  type: tables
+  version: 1.0.0
+  contractId: crm-lakehouse-source-aligned-crm-events--activity-events
+- name: crm_events__campaign_events
+  description: Tabela Iceberg lakehouse.source_aligned.crm_events__campaign_events
+  type: tables
+  version: 1.0.0
+  contractId: crm-lakehouse-source-aligned-crm-events--campaign-events
+- name: crm_events__campaign_member_events
+  description: Tabela Iceberg lakehouse.source_aligned.crm_events__campaign_member_events
+  type: tables
+  version: 1.0.0
+  contractId: crm-lakehouse-source-aligned-crm-events--campaign-member-events
+- name: crm_events__case_events
+  description: Tabela Iceberg lakehouse.source_aligned.crm_events__case_events
+  type: tables
+  version: 1.0.0
+  contractId: crm-lakehouse-source-aligned-crm-events--case-events
+- name: crm_events__contact_events
+  description: Tabela Iceberg lakehouse.source_aligned.crm_events__contact_events
+  type: tables
+  version: 1.0.0
+  contractId: crm-lakehouse-source-aligned-crm-events--contact-events
+- name: crm_events__lead_events
+  description: Tabela Iceberg lakehouse.source_aligned.crm_events__lead_events
+  type: tables
+  version: 1.0.0
+  contractId: crm-lakehouse-source-aligned-crm-events--lead-events
+- name: crm_events__opportunity_events
+  description: Tabela Iceberg lakehouse.source_aligned.crm_events__opportunity_events
+  type: tables
+  version: 1.0.0
+  contractId: crm-lakehouse-source-aligned-crm-events--opportunity-events
+- name: crm_events__opportunity_line_item_events
+  description: Tabela Iceberg lakehouse.source_aligned.crm_events__opportunity_line_item_events
+  type: tables
+  version: 1.0.0
+  contractId: crm-lakehouse-source-aligned-crm-events--opportunity-line-item-events
+- name: crm_events__order_events
+  description: Tabela Iceberg lakehouse.source_aligned.crm_events__order_events
+  type: tables
+  version: 1.0.0
+  contractId: crm-lakehouse-source-aligned-crm-events--order-events
+- name: crm_events__product_events
+  description: Tabela Iceberg lakehouse.source_aligned.crm_events__product_events
+  type: tables
+  version: 1.0.0
+  contractId: crm-lakehouse-source-aligned-crm-events--product-events
+- name: crm_events__team_events
+  description: Tabela Iceberg lakehouse.source_aligned.crm_events__team_events
+  type: tables
+  version: 1.0.0
+  contractId: crm-lakehouse-source-aligned-crm-events--team-events
+- name: crm_events__user_events
+  description: Tabela Iceberg lakehouse.source_aligned.crm_events__user_events
+  type: tables
+  version: 1.0.0
+  contractId: crm-lakehouse-source-aligned-crm-events--user-events
+team:
+  name: data-platform
+  members:
+  - username: data-platform
+    role: owner
+customProperties:
+- property: layer
+  value: source_aligned
+- property: displayName
+  value: 'CRM: eventos de domínio'
+productCreatedTs: '2026-12-28T00:00:00Z'

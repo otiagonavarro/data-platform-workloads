@@ -1,0 +1,4 @@
+apache-airflow-providers-airbyte>=6.2.0
+# s3fs: o Lakekeeper devolve py-io-impl=FsspecFileIO (remote signing) na config da tabela
+pyiceberg[pyarrow,pyiceberg-core,s3fs]>=0.12.0
+confluent-kafka>=2.6

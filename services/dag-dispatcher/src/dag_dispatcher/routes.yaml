@@ -1,0 +1,23 @@
+# Roteamento de eventos de pipeline -> DAGs de destino.
+# As DAGs publicam eventos (não conhecem a próxima DAG); esta tabela define a coreografia.
+# Contrato do evento: contracts/orchestration/dag-dispatch-event.v1.schema.yaml
+routes:
+  - event: crm.synth.generated
+    description: Rajada do gerador sintético gravada no OLTP e publicada no Redpanda
+    targets: [landing_crm_events]
+
+  - event: crm.landing.events_loaded
+    description: Eventos de domínio do Redpanda gravados na landing
+    targets: [lakehouse_crm_transform]
+
+  - event: crm.landing.cdc_synced
+    description: Sync CDC do Airbyte concluído na landing
+    targets: [lakehouse_crm_transform]
+
+  - event: crm.lakehouse.transformed
+    description: source_aligned/consumer_aligned reconstruídos pelo dbt
+    targets: [catalog_openmetadata_ingestion]
+
+  - event: crm.catalog.updated
+    description: Fim da cadeia (catálogo atualizado). Sem destinos por enquanto.
+    targets: []

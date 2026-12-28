@@ -1,0 +1,23 @@
+source:
+  type: dbt
+  serviceName: lakehouse_trino
+  sourceConfig:
+    config:
+      type: DBT
+      dbtConfigSource:
+        dbtConfigType: local
+        dbtManifestFilePath: /opt/dbt/target/manifest.json
+        dbtCatalogFilePath: /opt/dbt/target/catalog.json
+        dbtRunResultsFilePath: /opt/dbt/target/run_results.json
+      dbtUpdateDescriptions: true
+      includeTags: true
+sink:
+  type: metadata-rest
+  config: {}
+workflowConfig:
+  loggerLevel: INFO
+  openMetadataServerConfig:
+    hostPort: ${OM_SERVER_URL}
+    authProvider: openmetadata
+    securityConfig:
+      jwtToken: ${OM_INGESTION_BOT_TOKEN}

@@ -1,0 +1,92 @@
+# Connection: CDC do CRM -> landing.crm_cdc__* (append-only). Disparada pela DAG landing_crm_cdc.
+# source/destination referenciam o campo `name` dos arquivos em ../sources e ../destinations.
+name: crm_cdc_to_landing
+source: crm_postgres_cdc
+destination: lakehouse_landing_iceberg
+status: active
+schedule:
+  scheduleType: manual
+namespaceDefinition: custom_format
+namespaceFormat: landing
+prefix: crm_cdc__
+nonBreakingSchemaUpdatesBehavior: propagate_columns
+configurations:
+  streams:
+  - name: teams
+    syncMode: incremental_append
+    cursorField:
+    - _ab_cdc_lsn
+    primaryKey:
+    - - team_id
+  - name: users
+    syncMode: incremental_append
+    cursorField:
+    - _ab_cdc_lsn
+    primaryKey:
+    - - user_id
+  - name: accounts
+    syncMode: incremental_append
+    cursorField:
+    - _ab_cdc_lsn
+    primaryKey:
+    - - account_id
+  - name: contacts
+    syncMode: incremental_append
+    cursorField:
+    - _ab_cdc_lsn
+    primaryKey:
+    - - contact_id
+  - name: products
+    syncMode: incremental_append
+    cursorField:
+    - _ab_cdc_lsn
+    primaryKey:
+    - - product_id
+  - name: campaigns
+    syncMode: incremental_append
+    cursorField:
+    - _ab_cdc_lsn
+    primaryKey:
+    - - campaign_id
+  - name: leads
+    syncMode: incremental_append
+    cursorField:
+    - _ab_cdc_lsn
+    primaryKey:
+    - - lead_id
+  - name: campaign_members
+    syncMode: incremental_append
+    cursorField:
+    - _ab_cdc_lsn
+    primaryKey:
+    - - campaign_member_id
+  - name: opportunities
+    syncMode: incremental_append
+    cursorField:
+    - _ab_cdc_lsn
+    primaryKey:
+    - - opportunity_id
+  - name: opportunity_line_items
+    syncMode: incremental_append
+    cursorField:
+    - _ab_cdc_lsn
+    primaryKey:
+    - - line_item_id
+  - name: orders
+    syncMode: incremental_append
+    cursorField:
+    - _ab_cdc_lsn
+    primaryKey:
+    - - order_id
+  - name: activities
+    syncMode: incremental_append
+    cursorField:
+    - _ab_cdc_lsn
+    primaryKey:
+    - - activity_id
+  - name: cases
+    syncMode: incremental_append
+    cursorField:
+    - _ab_cdc_lsn
+    primaryKey:
+    - - case_id

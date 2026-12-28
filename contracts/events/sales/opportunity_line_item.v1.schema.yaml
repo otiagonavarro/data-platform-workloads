@@ -1,0 +1,119 @@
+# Contrato do tópico crm.sales.opportunity_line_item.v1 (JSON Schema 2020-12 em YAML).
+# GERADO por `crm-synth contracts export` — não edite à mão.
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: urn:crm:events:sales:opportunity_line_item:v1
+$defs:
+  OpportunityLineItem:
+    additionalProperties: false
+    description: Itens (produtos) de uma oportunidade.
+    properties:
+      line_item_id:
+        format: uuid
+        title: Line Item Id
+        type: string
+      opportunity_id:
+        format: uuid
+        title: Opportunity Id
+        type: string
+      product_id:
+        format: uuid
+        title: Product Id
+        type: string
+      quantity:
+        title: Quantity
+        type: integer
+      unit_price:
+        anyOf:
+        - type: number
+        - type: string
+        title: Unit Price
+      discount_pct:
+        anyOf:
+        - type: number
+        - type: string
+        title: Discount Pct
+      total_price:
+        anyOf:
+        - type: number
+        - type: string
+        title: Total Price
+      created_at:
+        format: date-time
+        title: Created At
+        type: string
+      updated_at:
+        format: date-time
+        title: Updated At
+        type: string
+    required:
+    - line_item_id
+    - opportunity_id
+    - product_id
+    - quantity
+    - unit_price
+    - discount_pct
+    - total_price
+    - created_at
+    - updated_at
+    title: OpportunityLineItem
+    type: object
+properties:
+  specversion:
+    const: '1.0'
+    default: '1.0'
+    title: Specversion
+    type: string
+  id:
+    format: uuid
+    title: Id
+    type: string
+  source:
+    default: urn:crm:crm-synth
+    title: Source
+    type: string
+  type:
+    description: crm.<domain>.<entity>.<action>
+    title: Type
+    type: string
+  subject:
+    description: Chave primária da entidade
+    title: Subject
+    type: string
+  time:
+    format: date-time
+    title: Time
+    type: string
+  datacontenttype:
+    const: application/json
+    default: application/json
+    title: Datacontenttype
+    type: string
+  dataschema:
+    title: Dataschema
+    type: string
+  domain:
+    title: Domain
+    type: string
+  entity:
+    title: Entity
+    type: string
+  operation:
+    enum:
+    - created
+    - updated
+    - deleted
+    title: Operation
+    type: string
+  data:
+    $ref: '#/$defs/OpportunityLineItem'
+required:
+- type
+- subject
+- time
+- dataschema
+- domain
+- entity
+- operation
+- data
+title: crm.sales.opportunity_line_item.v1
+type: object

@@ -1,0 +1,156 @@
+# Data contract ODCS v3.1.0. GERADO por catalog/openmetadata/scripts/contracts.py generate
+# a partir do dbt (descrições, tipos, meta e testes). Altere o modelo dbt, não este arquivo.
+apiVersion: v3.1.0
+kind: DataContract
+id: crm-lakehouse-consumer-aligned-marketing--campaign-funnel
+name: marketing__campaign_funnel
+version: 1.0.0
+status: active
+domain: marketing
+dataProduct: campaign_performance
+tenant: data-platform
+tags:
+- crm
+- consumer_aligned
+- marketing
+description:
+  purpose: Consumer-aligned (marketing) | funil, custo por lead e ROI por campanha.
+  usage: 'Consumo via Trino: SELECT ... FROM lakehouse.consumer_aligned.marketing__campaign_funnel'
+  limitations: Dados sintéticos gerados pelo crm-synth; não usar para decisões reais.
+servers:
+- server: lakehouse-trino-local
+  type: trino
+  environment: local
+  host: trino
+  port: 8080
+  catalog: lakehouse
+  schema: consumer_aligned
+  description: Iceberg (RustFS + Lakekeeper) via Trino
+schema:
+- name: marketing__campaign_funnel
+  physicalName: marketing__campaign_funnel
+  physicalType: table
+  logicalType: object
+  businessName: campaign funnel
+  description: Consumer-aligned (marketing) | funil, custo por lead e ROI por campanha.
+  properties:
+  - name: campaign_id
+    logicalType: string
+    physicalType: varchar
+    required: true
+    unique: true
+    primaryKey: true
+    primaryKeyPosition: 1
+    quality:
+    - name: unique_marketing__campaign_funnel_campaign_id
+      type: library
+      metric: duplicateValues
+      mustBe: 0
+      dimension: uniqueness
+      severity: error
+      customProperties:
+      - property: dbtTest
+        value: test.crm_lakehouse.unique_marketing__campaign_funnel_campaign_id.cdca16e977
+    - name: not_null_marketing__campaign_funnel_campaign_id
+      type: library
+      metric: nullValues
+      mustBe: 0
+      dimension: completeness
+      severity: error
+      customProperties:
+      - property: dbtTest
+        value: test.crm_lakehouse.not_null_marketing__campaign_funnel_campaign_id.2f3c283164
+  - name: campaign_name
+    logicalType: string
+    physicalType: varchar
+  - name: channel
+    logicalType: string
+    physicalType: varchar
+  - name: status
+    logicalType: string
+    physicalType: varchar
+  - name: start_date
+    logicalType: date
+    physicalType: date
+  - name: end_date
+    logicalType: date
+    physicalType: date
+  - name: budget
+    logicalType: number
+    physicalType: decimal(18,2)
+  - name: actual_cost
+    logicalType: number
+    physicalType: decimal(18,2)
+  - name: members
+    logicalType: integer
+    physicalType: bigint
+  - name: engaged_members
+    logicalType: integer
+    physicalType: bigint
+  - name: responses
+    logicalType: integer
+    physicalType: bigint
+  - name: leads
+    logicalType: integer
+    physicalType: bigint
+  - name: qualified_leads
+    logicalType: integer
+    physicalType: bigint
+  - name: converted_leads
+    logicalType: integer
+    physicalType: bigint
+  - name: opportunities
+    logicalType: integer
+    physicalType: bigint
+  - name: won_opportunities
+    logicalType: integer
+    physicalType: bigint
+  - name: won_amount
+    logicalType: number
+    physicalType: decimal(38,2)
+  - name: open_pipeline_amount
+    logicalType: number
+    physicalType: decimal(38,2)
+  - name: cost_per_lead
+    logicalType: number
+    physicalType: double
+  - name: lead_conversion_rate
+    logicalType: number
+    physicalType: double
+  - name: roi
+    logicalType: number
+    physicalType: double
+  quality:
+  - name: marketing__campaign_funnel__not_empty
+    type: library
+    metric: rowCount
+    mustBeGreaterThan: 0
+    dimension: completeness
+    severity: error
+team:
+  name: marketing-ops
+  members:
+  - username: marketing-ops
+    role: owner
+slaProperties:
+- property: latency
+  value: 2
+  unit: h
+  description: landing -> consumer_aligned
+- property: frequency
+  value: 30
+  unit: m
+  description: após cada build do source_aligned
+- property: retention
+  value: 365
+  unit: d
+customProperties:
+- property: layer
+  value: consumer_aligned
+- property: dbtModel
+  value: model.crm_lakehouse.marketing__campaign_funnel
+- property: sourceSystem
+  value: lakehouse
+authoritativeDefinitions:
+- type: implementation
+  url: transformation/dbt/models/consumer_aligned/marketing/marketing__campaign_funnel.sql

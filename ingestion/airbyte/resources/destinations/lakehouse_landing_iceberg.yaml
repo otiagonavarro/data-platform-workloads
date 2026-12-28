@@ -1,0 +1,20 @@
+# Destination: Iceberg (S3 Data Lake) no RustFS, catálogo REST Lakekeeper, namespace landing.
+# warehouse_location = NOME do warehouse no Lakekeeper (não um caminho s3://).
+name: lakehouse_landing_iceberg
+configuration:
+  destinationType: s3-data-lake
+  aws_authentication:
+    authentication_type: access_key
+    access_key_id: "${S3_ACCESS_KEY}"
+    secret_access_key: "${S3_SECRET_KEY}"
+  access_key_id: "${S3_ACCESS_KEY}"
+  secret_access_key: "${S3_SECRET_KEY}"
+  s3_bucket_name: "${LAKEHOUSE_BUCKET}"
+  s3_bucket_region: "${S3_REGION}"
+  s3_endpoint: "${AIRBYTE_S3_ENDPOINT}"
+  warehouse_location: "${LAKEHOUSE_WAREHOUSE}"
+  main_branch_name: main
+  catalog_type:
+    catalog_type: REST
+    server_uri: "${AIRBYTE_ICEBERG_REST_URI}"
+    namespace: landing

@@ -1,0 +1,166 @@
+# Contrato do tópico crm.engagement.activity.v1 (JSON Schema 2020-12 em YAML).
+# GERADO por `crm-synth contracts export` — não edite à mão.
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: urn:crm:events:engagement:activity:v1
+$defs:
+  Activity:
+    additionalProperties: false
+    description: Atividades (ligações, e-mails, reuniões, tarefas).
+    properties:
+      activity_id:
+        format: uuid
+        title: Activity Id
+        type: string
+      activity_type:
+        enum:
+        - call
+        - email
+        - meeting
+        - task
+        - note
+        title: Activity Type
+        type: string
+      subject:
+        title: Subject
+        type: string
+      related_entity:
+        enum:
+        - lead
+        - opportunity
+        - account
+        - case
+        title: Related Entity
+        type: string
+      related_id:
+        format: uuid
+        title: Related Id
+        type: string
+      account_id:
+        anyOf:
+        - format: uuid
+          type: string
+        - type: 'null'
+        default: null
+        title: Account Id
+      contact_id:
+        anyOf:
+        - format: uuid
+          type: string
+        - type: 'null'
+        default: null
+        title: Contact Id
+      owner_id:
+        format: uuid
+        title: Owner Id
+        type: string
+      status:
+        enum:
+        - planned
+        - completed
+        - cancelled
+        title: Status
+        type: string
+      due_at:
+        format: date-time
+        title: Due At
+        type: string
+      completed_at:
+        anyOf:
+        - format: date-time
+          type: string
+        - type: 'null'
+        default: null
+        title: Completed At
+      duration_minutes:
+        anyOf:
+        - type: integer
+        - type: 'null'
+        default: null
+        title: Duration Minutes
+      outcome:
+        anyOf:
+        - type: string
+        - type: 'null'
+        default: null
+        title: Outcome
+      created_at:
+        format: date-time
+        title: Created At
+        type: string
+      updated_at:
+        format: date-time
+        title: Updated At
+        type: string
+    required:
+    - activity_id
+    - activity_type
+    - subject
+    - related_entity
+    - related_id
+    - owner_id
+    - status
+    - due_at
+    - created_at
+    - updated_at
+    title: Activity
+    type: object
+properties:
+  specversion:
+    const: '1.0'
+    default: '1.0'
+    title: Specversion
+    type: string
+  id:
+    format: uuid
+    title: Id
+    type: string
+  source:
+    default: urn:crm:crm-synth
+    title: Source
+    type: string
+  type:
+    description: crm.<domain>.<entity>.<action>
+    title: Type
+    type: string
+  subject:
+    description: Chave primária da entidade
+    title: Subject
+    type: string
+  time:
+    format: date-time
+    title: Time
+    type: string
+  datacontenttype:
+    const: application/json
+    default: application/json
+    title: Datacontenttype
+    type: string
+  dataschema:
+    title: Dataschema
+    type: string
+  domain:
+    title: Domain
+    type: string
+  entity:
+    title: Entity
+    type: string
+  operation:
+    enum:
+    - created
+    - updated
+    - deleted
+    title: Operation
+    type: string
+  data:
+    $ref: '#/$defs/Activity'
+required:
+- type
+- subject
+- time
+- dataschema
+- domain
+- entity
+- operation
+- data
+title: crm.engagement.activity.v1
+type: object

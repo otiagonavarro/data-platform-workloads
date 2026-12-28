@@ -1,0 +1,192 @@
+# Data contract ODCS v3.1.0. GERADO por catalog/openmetadata/scripts/contracts.py generate
+# a partir do dbt (descrições, tipos, meta e testes). Altere o modelo dbt, não este arquivo.
+apiVersion: v3.1.0
+kind: DataContract
+id: crm-lakehouse-source-aligned-crm-db--campaign-members
+name: crm_db__campaign_members
+version: 1.0.0
+status: active
+domain: crm
+dataProduct: crm_operational_state
+tenant: data-platform
+tags:
+- crm
+- source_aligned
+- crm
+description:
+  purpose: Source-aligned | estado corrente de crm.campaign_members (CDC Airbyte). Participação de leads/contatos em campanhas.
+  usage: 'Consumo via Trino: SELECT ... FROM lakehouse.source_aligned.crm_db__campaign_members'
+  limitations: Dados sintéticos gerados pelo crm-synth; não usar para decisões reais.
+servers:
+- server: lakehouse-trino-local
+  type: trino
+  environment: local
+  host: trino
+  port: 8080
+  catalog: lakehouse
+  schema: source_aligned
+  description: Iceberg (RustFS + Lakekeeper) via Trino
+schema:
+- name: crm_db__campaign_members
+  physicalName: crm_db__campaign_members
+  physicalType: table
+  logicalType: object
+  businessName: campaign members
+  description: Source-aligned | estado corrente de crm.campaign_members (CDC Airbyte). Participação de leads/contatos em campanhas.
+  properties:
+  - name: campaign_member_id
+    logicalType: string
+    physicalType: varchar
+    required: true
+    unique: true
+    primaryKey: true
+    primaryKeyPosition: 1
+    quality:
+    - name: unique_crm_db__campaign_members_campaign_member_id
+      type: library
+      metric: duplicateValues
+      mustBe: 0
+      dimension: uniqueness
+      severity: error
+      customProperties:
+      - property: dbtTest
+        value: test.crm_lakehouse.unique_crm_db__campaign_members_campaign_member_id.3d445f78c0
+    - name: not_null_crm_db__campaign_members_campaign_member_id
+      type: library
+      metric: nullValues
+      mustBe: 0
+      dimension: completeness
+      severity: error
+      customProperties:
+      - property: dbtTest
+        value: test.crm_lakehouse.not_null_crm_db__campaign_members_campaign_member_id.0daef53649
+  - name: campaign_id
+    logicalType: string
+    physicalType: varchar
+    required: true
+    quality:
+    - name: not_null_crm_db__campaign_members_campaign_id
+      type: library
+      metric: nullValues
+      mustBe: 0
+      dimension: completeness
+      severity: error
+      customProperties:
+      - property: dbtTest
+        value: test.crm_lakehouse.not_null_crm_db__campaign_members_campaign_id.98923207f7
+    - name: relationships_crm_db__campaign_members_campaign_id__campaign_id__ref_crm_db__campaigns_
+      type: sql
+      dimension: consistency
+      mustBe: 0
+      description: campaign_id deve existir em crm_db__campaigns.campaign_id
+      query: SELECT count(*) FROM lakehouse.source_aligned.crm_db__campaign_members c LEFT JOIN lakehouse.source_aligned.crm_db__campaigns
+        p ON c.campaign_id = p.campaign_id WHERE c.campaign_id IS NOT NULL AND p.campaign_id IS NULL
+      severity: warning
+      customProperties:
+      - property: dbtTest
+        value: test.crm_lakehouse.relationships_crm_db__campaign_members_campaign_id__campaign_id__ref_crm_db__campaigns_.faba8056df
+  - name: lead_id
+    logicalType: string
+    physicalType: varchar
+    quality:
+    - name: relationships_crm_db__campaign_members_lead_id__lead_id__ref_crm_db__leads_
+      type: sql
+      dimension: consistency
+      mustBe: 0
+      description: lead_id deve existir em crm_db__leads.lead_id
+      query: SELECT count(*) FROM lakehouse.source_aligned.crm_db__campaign_members c LEFT JOIN lakehouse.source_aligned.crm_db__leads
+        p ON c.lead_id = p.lead_id WHERE c.lead_id IS NOT NULL AND p.lead_id IS NULL
+      severity: warning
+      customProperties:
+      - property: dbtTest
+        value: test.crm_lakehouse.relationships_crm_db__campaign_members_lead_id__lead_id__ref_crm_db__leads_.db3bdaf76a
+  - name: contact_id
+    logicalType: string
+    physicalType: varchar
+    quality:
+    - name: relationships_crm_db__campaign_members_contact_id__contact_id__ref_crm_db__contacts_
+      type: sql
+      dimension: consistency
+      mustBe: 0
+      description: contact_id deve existir em crm_db__contacts.contact_id
+      query: SELECT count(*) FROM lakehouse.source_aligned.crm_db__campaign_members c LEFT JOIN lakehouse.source_aligned.crm_db__contacts
+        p ON c.contact_id = p.contact_id WHERE c.contact_id IS NOT NULL AND p.contact_id IS NULL
+      severity: warning
+      customProperties:
+      - property: dbtTest
+        value: test.crm_lakehouse.relationships_crm_db__campaign_members_contact_id__contact_id__ref_crm_db__contacts_.291d2bb933
+  - name: status
+    logicalType: string
+    physicalType: varchar
+    quality:
+    - name: accepted_values_crm_db__campaign_members_status__sent__opened__clicked__responded__unsubscribed
+      type: library
+      metric: invalidValues
+      arguments:
+        validValues:
+        - sent
+        - opened
+        - clicked
+        - responded
+        - unsubscribed
+      mustBe: 0
+      dimension: conformity
+      severity: error
+      customProperties:
+      - property: dbtTest
+        value: test.crm_lakehouse.accepted_values_crm_db__campaign_members_status__sent__opened__clicked__responded__unsubscribed.f3cd641f58
+  - name: responded_at
+    logicalType: timestamp
+    physicalType: timestamp(6) with time zone
+  - name: created_at
+    logicalType: timestamp
+    physicalType: timestamp(6) with time zone
+  - name: updated_at
+    logicalType: timestamp
+    physicalType: timestamp(6) with time zone
+  - name: _is_deleted
+    logicalType: boolean
+    physicalType: boolean
+  - name: _cdc_lsn
+    logicalType: integer
+    physicalType: bigint
+  - name: _cdc_updated_at
+    logicalType: timestamp
+    physicalType: timestamp(6) with time zone
+  - name: _extracted_at
+    logicalType: timestamp
+    physicalType: timestamp(6) with time zone
+  quality:
+  - name: crm_db__campaign_members__not_empty
+    type: library
+    metric: rowCount
+    mustBeGreaterThan: 0
+    dimension: completeness
+    severity: error
+team:
+  name: data-platform
+  members:
+  - username: data-platform
+    role: owner
+slaProperties:
+- property: latency
+  value: 1
+  unit: h
+  description: landing -> source_aligned
+- property: frequency
+  value: 30
+  unit: m
+  description: disparado por novos dados na landing
+- property: retention
+  value: 365
+  unit: d
+customProperties:
+- property: layer
+  value: source_aligned
+- property: dbtModel
+  value: model.crm_lakehouse.crm_db__campaign_members
+- property: sourceSystem
+  value: crm_postgres
+authoritativeDefinitions:
+- type: implementation
+  url: transformation/dbt/models/source_aligned/crm_db/crm_db__campaign_members.sql

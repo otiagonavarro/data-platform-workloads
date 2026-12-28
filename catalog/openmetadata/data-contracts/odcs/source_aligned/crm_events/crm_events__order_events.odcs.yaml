@@ -1,0 +1,175 @@
+# Data contract ODCS v3.1.0. GERADO por catalog/openmetadata/scripts/contracts.py generate
+# a partir do dbt (descrições, tipos, meta e testes). Altere o modelo dbt, não este arquivo.
+apiVersion: v3.1.0
+kind: DataContract
+id: crm-lakehouse-source-aligned-crm-events--order-events
+name: crm_events__order_events
+version: 1.0.0
+status: active
+domain: crm
+dataProduct: crm_domain_events
+tenant: data-platform
+tags:
+- crm
+- source_aligned
+- crm
+description:
+  purpose: Source-aligned | log de eventos de domínio do tópico crm.sales.order.v1 (event-carried state transfer).
+  usage: 'Consumo via Trino: SELECT ... FROM lakehouse.source_aligned.crm_events__order_events'
+  limitations: Dados sintéticos gerados pelo crm-synth; não usar para decisões reais.
+servers:
+- server: lakehouse-trino-local
+  type: trino
+  environment: local
+  host: trino
+  port: 8080
+  catalog: lakehouse
+  schema: source_aligned
+  description: Iceberg (RustFS + Lakekeeper) via Trino
+schema:
+- name: crm_events__order_events
+  physicalName: crm_events__order_events
+  physicalType: table
+  logicalType: object
+  businessName: order events
+  description: Source-aligned | log de eventos de domínio do tópico crm.sales.order.v1 (event-carried state transfer).
+  properties:
+  - name: event_id
+    logicalType: string
+    physicalType: varchar
+    required: true
+    unique: true
+    primaryKey: true
+    primaryKeyPosition: 1
+    quality:
+    - name: unique_crm_events__order_events_event_id
+      type: library
+      metric: duplicateValues
+      mustBe: 0
+      dimension: uniqueness
+      severity: error
+      customProperties:
+      - property: dbtTest
+        value: test.crm_lakehouse.unique_crm_events__order_events_event_id.bd61b559b5
+    - name: not_null_crm_events__order_events_event_id
+      type: library
+      metric: nullValues
+      mustBe: 0
+      dimension: completeness
+      severity: error
+      customProperties:
+      - property: dbtTest
+        value: test.crm_lakehouse.not_null_crm_events__order_events_event_id.ccfd63220e
+  - name: event_type
+    logicalType: string
+    physicalType: varchar
+    required: true
+    quality:
+    - name: not_null_crm_events__order_events_event_type
+      type: library
+      metric: nullValues
+      mustBe: 0
+      dimension: completeness
+      severity: error
+      customProperties:
+      - property: dbtTest
+        value: test.crm_lakehouse.not_null_crm_events__order_events_event_type.140c1ef6a8
+  - name: event_action
+    logicalType: string
+    physicalType: varchar
+  - name: operation
+    logicalType: string
+    physicalType: varchar
+  - name: event_time
+    logicalType: timestamp
+    physicalType: timestamp(6) with time zone
+  - name: order_id
+    logicalType: string
+    physicalType: varchar
+    required: true
+    quality:
+    - name: not_null_crm_events__order_events_order_id
+      type: library
+      metric: nullValues
+      mustBe: 0
+      dimension: completeness
+      severity: error
+      customProperties:
+      - property: dbtTest
+        value: test.crm_lakehouse.not_null_crm_events__order_events_order_id.a172fdcebb
+  - name: order_number
+    logicalType: string
+    physicalType: varchar
+  - name: account_id
+    logicalType: string
+    physicalType: varchar
+  - name: opportunity_id
+    logicalType: string
+    physicalType: varchar
+  - name: status
+    logicalType: string
+    physicalType: varchar
+  - name: total_amount
+    logicalType: number
+    physicalType: decimal(18,2)
+  - name: currency
+    logicalType: string
+    physicalType: varchar
+  - name: booked_at
+    logicalType: timestamp
+    physicalType: timestamp(6) with time zone
+  - name: activated_at
+    logicalType: timestamp
+    physicalType: timestamp(6) with time zone
+  - name: created_at
+    logicalType: timestamp
+    physicalType: timestamp(6) with time zone
+  - name: updated_at
+    logicalType: timestamp
+    physicalType: timestamp(6) with time zone
+  - name: _kafka_topic
+    logicalType: string
+    physicalType: varchar
+  - name: _kafka_partition
+    logicalType: integer
+    physicalType: integer
+  - name: _kafka_offset
+    logicalType: integer
+    physicalType: bigint
+  - name: _ingested_at
+    logicalType: timestamp
+    physicalType: timestamp(6) with time zone
+  quality:
+  - name: crm_events__order_events__not_empty
+    type: library
+    metric: rowCount
+    mustBeGreaterThan: 0
+    dimension: completeness
+    severity: error
+team:
+  name: data-platform
+  members:
+  - username: data-platform
+    role: owner
+slaProperties:
+- property: latency
+  value: 1
+  unit: h
+  description: landing -> source_aligned
+- property: frequency
+  value: 30
+  unit: m
+  description: disparado por novos dados na landing
+- property: retention
+  value: 365
+  unit: d
+customProperties:
+- property: layer
+  value: source_aligned
+- property: dbtModel
+  value: model.crm_lakehouse.crm_events__order_events
+- property: sourceSystem
+  value: crm_redpanda
+authoritativeDefinitions:
+- type: implementation
+  url: transformation/dbt/models/source_aligned/crm_events/crm_events__order_events.sql

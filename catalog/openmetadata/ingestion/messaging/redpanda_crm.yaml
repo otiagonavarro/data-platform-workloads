@@ -1,0 +1,24 @@
+source:
+  type: kafka
+  serviceName: crm_redpanda
+  serviceConnection:
+    config:
+      type: Kafka
+      bootstrapServers: redpanda:9092
+      schemaRegistryURL: http://redpanda:8081
+  sourceConfig:
+    config:
+      type: MessagingMetadata
+      topicFilterPattern:
+        includes: ["^crm\\..*"]
+      generateSampleData: true
+sink:
+  type: metadata-rest
+  config: {}
+workflowConfig:
+  loggerLevel: INFO
+  openMetadataServerConfig:
+    hostPort: ${OM_SERVER_URL}
+    authProvider: openmetadata
+    securityConfig:
+      jwtToken: ${OM_INGESTION_BOT_TOKEN}

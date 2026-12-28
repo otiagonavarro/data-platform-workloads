@@ -1,0 +1,28 @@
+source:
+  type: airflow
+  serviceName: platform_airflow
+  serviceConnection:
+    config:
+      type: Airflow
+      hostPort: http://airflow-apiserver:8080
+      connection:
+        type: Postgres
+        hostPort: postgres:5432
+        username: airflow
+        authType:
+          password: ${AIRFLOW_DB_PASSWORD}
+        database: airflow
+  sourceConfig:
+    config:
+      type: PipelineMetadata
+      includeLineage: true
+sink:
+  type: metadata-rest
+  config: {}
+workflowConfig:
+  loggerLevel: INFO
+  openMetadataServerConfig:
+    hostPort: ${OM_SERVER_URL}
+    authProvider: openmetadata
+    securityConfig:
+      jwtToken: ${OM_INGESTION_BOT_TOKEN}

@@ -1,0 +1,12 @@
+# Prometheus da plataforma (métricas de todos os serviços).
+apiVersion: 1
+datasources:
+  - name: Prometheus
+    uid: prometheus
+    type: prometheus
+    access: proxy
+    url: http://prometheus:9090
+    jsonData:
+      timeInterval: 15s
+      httpMethod: POST
+    editable: false

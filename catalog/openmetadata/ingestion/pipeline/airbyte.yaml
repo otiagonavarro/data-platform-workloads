@@ -1,0 +1,26 @@
+# Airbyte roda via abctl; confira no spec do conector do OM a forma de auth da sua versão
+source:
+  type: airbyte
+  serviceName: platform_airbyte
+  serviceConnection:
+    config:
+      type: Airbyte
+      hostPort: http://host.docker.internal:${AIRBYTE_PORT}
+      apiVersion: api/public/v1
+      auth:
+        clientId: ${AIRBYTE_CLIENT_ID}
+        clientSecret: ${AIRBYTE_CLIENT_SECRET}
+  sourceConfig:
+    config:
+      type: PipelineMetadata
+      includeLineage: true
+sink:
+  type: metadata-rest
+  config: {}
+workflowConfig:
+  loggerLevel: INFO
+  openMetadataServerConfig:
+    hostPort: ${OM_SERVER_URL}
+    authProvider: openmetadata
+    securityConfig:
+      jwtToken: ${OM_INGESTION_BOT_TOKEN}

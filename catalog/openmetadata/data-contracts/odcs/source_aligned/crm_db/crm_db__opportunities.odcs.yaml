@@ -1,0 +1,283 @@
+# Data contract ODCS v3.1.0. GERADO por catalog/openmetadata/scripts/contracts.py generate
+# a partir do dbt (descrições, tipos, meta e testes). Altere o modelo dbt, não este arquivo.
+apiVersion: v3.1.0
+kind: DataContract
+id: crm-lakehouse-source-aligned-crm-db--opportunities
+name: crm_db__opportunities
+version: 1.0.0
+status: active
+domain: crm
+dataProduct: crm_operational_state
+tenant: data-platform
+tags:
+- crm
+- source_aligned
+- crm
+description:
+  purpose: Source-aligned | estado corrente de crm.opportunities (CDC Airbyte). Oportunidades de venda.
+  usage: 'Consumo via Trino: SELECT ... FROM lakehouse.source_aligned.crm_db__opportunities'
+  limitations: Dados sintéticos gerados pelo crm-synth; não usar para decisões reais.
+servers:
+- server: lakehouse-trino-local
+  type: trino
+  environment: local
+  host: trino
+  port: 8080
+  catalog: lakehouse
+  schema: source_aligned
+  description: Iceberg (RustFS + Lakekeeper) via Trino
+schema:
+- name: crm_db__opportunities
+  physicalName: crm_db__opportunities
+  physicalType: table
+  logicalType: object
+  businessName: opportunities
+  description: Source-aligned | estado corrente de crm.opportunities (CDC Airbyte). Oportunidades de venda.
+  properties:
+  - name: opportunity_id
+    logicalType: string
+    physicalType: varchar
+    required: true
+    unique: true
+    primaryKey: true
+    primaryKeyPosition: 1
+    quality:
+    - name: relationships_crm_db__opportunity_line_items_opportunity_id__opportunity_id__ref_crm_db__opportunities_
+      type: sql
+      dimension: consistency
+      mustBe: 0
+      description: opportunity_id deve existir em crm_db__opportunities.opportunity_id
+      query: SELECT count(*) FROM lakehouse.source_aligned.crm_db__opportunities c LEFT JOIN lakehouse.source_aligned.crm_db__opportunities
+        p ON c.opportunity_id = p.opportunity_id WHERE c.opportunity_id IS NOT NULL AND p.opportunity_id IS NULL
+      severity: warning
+      customProperties:
+      - property: dbtTest
+        value: test.crm_lakehouse.relationships_crm_db__opportunity_line_items_opportunity_id__opportunity_id__ref_crm_db__opportunities_.b4b10651ac
+    - name: relationships_crm_db__orders_opportunity_id__opportunity_id__ref_crm_db__opportunities_
+      type: sql
+      dimension: consistency
+      mustBe: 0
+      description: opportunity_id deve existir em crm_db__opportunities.opportunity_id
+      query: SELECT count(*) FROM lakehouse.source_aligned.crm_db__opportunities c LEFT JOIN lakehouse.source_aligned.crm_db__opportunities
+        p ON c.opportunity_id = p.opportunity_id WHERE c.opportunity_id IS NOT NULL AND p.opportunity_id IS NULL
+      severity: warning
+      customProperties:
+      - property: dbtTest
+        value: test.crm_lakehouse.relationships_crm_db__orders_opportunity_id__opportunity_id__ref_crm_db__opportunities_.91ec5281df
+    - name: unique_crm_db__opportunities_opportunity_id
+      type: library
+      metric: duplicateValues
+      mustBe: 0
+      dimension: uniqueness
+      severity: error
+      customProperties:
+      - property: dbtTest
+        value: test.crm_lakehouse.unique_crm_db__opportunities_opportunity_id.7354bfa6e7
+    - name: not_null_crm_db__opportunities_opportunity_id
+      type: library
+      metric: nullValues
+      mustBe: 0
+      dimension: completeness
+      severity: error
+      customProperties:
+      - property: dbtTest
+        value: test.crm_lakehouse.not_null_crm_db__opportunities_opportunity_id.1c8c632c19
+  - name: account_id
+    logicalType: string
+    physicalType: varchar
+    required: true
+    quality:
+    - name: not_null_crm_db__opportunities_account_id
+      type: library
+      metric: nullValues
+      mustBe: 0
+      dimension: completeness
+      severity: error
+      customProperties:
+      - property: dbtTest
+        value: test.crm_lakehouse.not_null_crm_db__opportunities_account_id.16f0f683b2
+    - name: relationships_crm_db__opportunities_account_id__account_id__ref_crm_db__accounts_
+      type: sql
+      dimension: consistency
+      mustBe: 0
+      description: account_id deve existir em crm_db__accounts.account_id
+      query: SELECT count(*) FROM lakehouse.source_aligned.crm_db__opportunities c LEFT JOIN lakehouse.source_aligned.crm_db__accounts
+        p ON c.account_id = p.account_id WHERE c.account_id IS NOT NULL AND p.account_id IS NULL
+      severity: warning
+      customProperties:
+      - property: dbtTest
+        value: test.crm_lakehouse.relationships_crm_db__opportunities_account_id__account_id__ref_crm_db__accounts_.b00c2ba6d0
+  - name: primary_contact_id
+    logicalType: string
+    physicalType: varchar
+    quality:
+    - name: relationships_crm_db__opportunities_primary_contact_id__contact_id__ref_crm_db__contacts_
+      type: sql
+      dimension: consistency
+      mustBe: 0
+      description: primary_contact_id deve existir em crm_db__contacts.contact_id
+      query: SELECT count(*) FROM lakehouse.source_aligned.crm_db__opportunities c LEFT JOIN lakehouse.source_aligned.crm_db__contacts
+        p ON c.primary_contact_id = p.contact_id WHERE c.primary_contact_id IS NOT NULL AND p.contact_id IS NULL
+      severity: warning
+      customProperties:
+      - property: dbtTest
+        value: test.crm_lakehouse.relationships_crm_db__opportunities_primary_contact_id__contact_id__ref_crm_db__contacts_.b1d338243c
+  - name: owner_id
+    logicalType: string
+    physicalType: varchar
+    required: true
+    quality:
+    - name: not_null_crm_db__opportunities_owner_id
+      type: library
+      metric: nullValues
+      mustBe: 0
+      dimension: completeness
+      severity: error
+      customProperties:
+      - property: dbtTest
+        value: test.crm_lakehouse.not_null_crm_db__opportunities_owner_id.4a0ce4d619
+    - name: relationships_crm_db__opportunities_owner_id__user_id__ref_crm_db__users_
+      type: sql
+      dimension: consistency
+      mustBe: 0
+      description: owner_id deve existir em crm_db__users.user_id
+      query: SELECT count(*) FROM lakehouse.source_aligned.crm_db__opportunities c LEFT JOIN lakehouse.source_aligned.crm_db__users
+        p ON c.owner_id = p.user_id WHERE c.owner_id IS NOT NULL AND p.user_id IS NULL
+      severity: warning
+      customProperties:
+      - property: dbtTest
+        value: test.crm_lakehouse.relationships_crm_db__opportunities_owner_id__user_id__ref_crm_db__users_.b2712e9f78
+  - name: campaign_id
+    logicalType: string
+    physicalType: varchar
+    quality:
+    - name: relationships_crm_db__opportunities_campaign_id__campaign_id__ref_crm_db__campaigns_
+      type: sql
+      dimension: consistency
+      mustBe: 0
+      description: campaign_id deve existir em crm_db__campaigns.campaign_id
+      query: SELECT count(*) FROM lakehouse.source_aligned.crm_db__opportunities c LEFT JOIN lakehouse.source_aligned.crm_db__campaigns
+        p ON c.campaign_id = p.campaign_id WHERE c.campaign_id IS NOT NULL AND p.campaign_id IS NULL
+      severity: warning
+      customProperties:
+      - property: dbtTest
+        value: test.crm_lakehouse.relationships_crm_db__opportunities_campaign_id__campaign_id__ref_crm_db__campaigns_.5707020019
+  - name: name
+    logicalType: string
+    physicalType: varchar
+  - name: type
+    logicalType: string
+    physicalType: varchar
+    quality:
+    - name: accepted_values_crm_db__opportunities_type__new_business__upsell__renewal
+      type: library
+      metric: invalidValues
+      arguments:
+        validValues:
+        - new_business
+        - upsell
+        - renewal
+      mustBe: 0
+      dimension: conformity
+      severity: error
+      customProperties:
+      - property: dbtTest
+        value: test.crm_lakehouse.accepted_values_crm_db__opportunities_type__new_business__upsell__renewal.bcac5b2b46
+  - name: stage
+    logicalType: string
+    physicalType: varchar
+    quality:
+    - name: accepted_values_crm_db__opportunities_stage__prospecting__qualification__needs_analysis__proposal__negotiation__closed_w
+      type: library
+      metric: invalidValues
+      arguments:
+        validValues:
+        - prospecting
+        - qualification
+        - needs_analysis
+        - proposal
+        - negotiation
+        - closed_won
+        - closed_lost
+      mustBe: 0
+      dimension: conformity
+      severity: error
+      customProperties:
+      - property: dbtTest
+        value: test.crm_lakehouse.accepted_values_crm_db__opportunities_stage__prospecting__qualification__needs_analysis__proposal__negotiation__closed_won__closed_lost.e2b96f5e0f
+  - name: amount
+    logicalType: number
+    physicalType: decimal(18,2)
+  - name: currency
+    logicalType: string
+    physicalType: varchar
+  - name: probability
+    logicalType: integer
+    physicalType: integer
+  - name: expected_close_date
+    logicalType: date
+    physicalType: date
+  - name: closed_at
+    logicalType: timestamp
+    physicalType: timestamp(6) with time zone
+  - name: is_closed
+    logicalType: boolean
+    physicalType: boolean
+  - name: is_won
+    logicalType: boolean
+    physicalType: boolean
+  - name: loss_reason
+    logicalType: string
+    physicalType: varchar
+  - name: created_at
+    logicalType: timestamp
+    physicalType: timestamp(6) with time zone
+  - name: updated_at
+    logicalType: timestamp
+    physicalType: timestamp(6) with time zone
+  - name: _is_deleted
+    logicalType: boolean
+    physicalType: boolean
+  - name: _cdc_lsn
+    logicalType: integer
+    physicalType: bigint
+  - name: _cdc_updated_at
+    logicalType: timestamp
+    physicalType: timestamp(6) with time zone
+  - name: _extracted_at
+    logicalType: timestamp
+    physicalType: timestamp(6) with time zone
+  quality:
+  - name: crm_db__opportunities__not_empty
+    type: library
+    metric: rowCount
+    mustBeGreaterThan: 0
+    dimension: completeness
+    severity: error
+team:
+  name: data-platform
+  members:
+  - username: data-platform
+    role: owner
+slaProperties:
+- property: latency
+  value: 1
+  unit: h
+  description: landing -> source_aligned
+- property: frequency
+  value: 30
+  unit: m
+  description: disparado por novos dados na landing
+- property: retention
+  value: 365
+  unit: d
+customProperties:
+- property: layer
+  value: source_aligned
+- property: dbtModel
+  value: model.crm_lakehouse.crm_db__opportunities
+- property: sourceSystem
+  value: crm_postgres
+authoritativeDefinitions:
+- type: implementation
+  url: transformation/dbt/models/source_aligned/crm_db/crm_db__opportunities.sql

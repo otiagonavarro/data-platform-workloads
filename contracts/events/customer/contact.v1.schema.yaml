@@ -1,0 +1,123 @@
+# Contrato do tópico crm.customer.contact.v1 (JSON Schema 2020-12 em YAML).
+# GERADO por `crm-synth contracts export` — não edite à mão.
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: urn:crm:events:customer:contact:v1
+$defs:
+  Contact:
+    additionalProperties: false
+    description: Pessoas de contato nas contas.
+    properties:
+      contact_id:
+        format: uuid
+        title: Contact Id
+        type: string
+      account_id:
+        format: uuid
+        title: Account Id
+        type: string
+      first_name:
+        title: First Name
+        type: string
+      last_name:
+        title: Last Name
+        type: string
+      email:
+        title: Email
+        type: string
+      phone:
+        anyOf:
+        - type: string
+        - type: 'null'
+        default: null
+        title: Phone
+      job_title:
+        title: Job Title
+        type: string
+      is_primary:
+        title: Is Primary
+        type: boolean
+      owner_id:
+        format: uuid
+        title: Owner Id
+        type: string
+      created_at:
+        format: date-time
+        title: Created At
+        type: string
+      updated_at:
+        format: date-time
+        title: Updated At
+        type: string
+    required:
+    - contact_id
+    - account_id
+    - first_name
+    - last_name
+    - email
+    - job_title
+    - is_primary
+    - owner_id
+    - created_at
+    - updated_at
+    title: Contact
+    type: object
+properties:
+  specversion:
+    const: '1.0'
+    default: '1.0'
+    title: Specversion
+    type: string
+  id:
+    format: uuid
+    title: Id
+    type: string
+  source:
+    default: urn:crm:crm-synth
+    title: Source
+    type: string
+  type:
+    description: crm.<domain>.<entity>.<action>
+    title: Type
+    type: string
+  subject:
+    description: Chave primária da entidade
+    title: Subject
+    type: string
+  time:
+    format: date-time
+    title: Time
+    type: string
+  datacontenttype:
+    const: application/json
+    default: application/json
+    title: Datacontenttype
+    type: string
+  dataschema:
+    title: Dataschema
+    type: string
+  domain:
+    title: Domain
+    type: string
+  entity:
+    title: Entity
+    type: string
+  operation:
+    enum:
+    - created
+    - updated
+    - deleted
+    title: Operation
+    type: string
+  data:
+    $ref: '#/$defs/Contact'
+required:
+- type
+- subject
+- time
+- dataschema
+- domain
+- entity
+- operation
+- data
+title: crm.customer.contact.v1
+type: object

@@ -1,0 +1,44 @@
+# Data product ODPS v1.1.0 (Bitol). Output ports referenciam contratos ODCS em ../../data-contracts/odcs.
+apiVersion: v1.1.0
+kind: DataProduct
+id: crm-lakehouse-case-sla
+name: case_sla
+version: 1.0.0
+status: active
+domain: service
+tenant: data-platform
+tags:
+- crm
+- consumer_aligned
+- service
+description:
+  purpose: SLA de primeira resposta e resolução por chamado.
+  usage: 'Consumo analítico/BI via Trino: lakehouse.consumer_aligned.service__case_sla.'
+  limitations: Dados sintéticos; atualizado após cada build do source-aligned.
+inputPorts:
+- name: crm_db__accounts
+  version: 1.0.0
+  contractId: crm-lakehouse-source-aligned-crm-db--accounts
+- name: crm_db__cases
+  version: 1.0.0
+  contractId: crm-lakehouse-source-aligned-crm-db--cases
+- name: crm_db__users
+  version: 1.0.0
+  contractId: crm-lakehouse-source-aligned-crm-db--users
+outputPorts:
+- name: service__case_sla
+  description: Tabela Iceberg lakehouse.consumer_aligned.service__case_sla
+  type: tables
+  version: 1.0.0
+  contractId: crm-lakehouse-consumer-aligned-service--case-sla
+team:
+  name: support-ops
+  members:
+  - username: support-ops
+    role: owner
+customProperties:
+- property: layer
+  value: consumer_aligned
+- property: displayName
+  value: Case Sla
+productCreatedTs: '2026-12-28T00:00:00Z'

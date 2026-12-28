@@ -1,0 +1,24 @@
+# Source: Postgres do CRM via CDC (replicação lógica pgoutput).
+# Pré-requisitos: publicação airbyte_crm_pub (infra/postgres) e slot (../sql/create_replication_slot.sql).
+name: crm_postgres_cdc
+configuration:
+  sourceType: postgres
+  host: "${CRM_PG_HOST}"
+  port: 5432
+  database: crm
+  schemas:
+  - crm
+  username: "${AIRBYTE_DB_USER}"
+  password: "${AIRBYTE_DB_PASSWORD}"
+  ssl_mode:
+    mode: disable
+  tunnel_method:
+    tunnel_method: NO_TUNNEL
+  replication_method:
+    method: CDC
+    plugin: pgoutput
+    replication_slot: airbyte_crm_slot
+    publication: airbyte_crm_pub
+    initial_waiting_seconds: 300
+    lsn_commit_behaviour: After loading Data in the destination
+    initial_load_timeout_hours: 8

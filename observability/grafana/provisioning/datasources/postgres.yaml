@@ -1,0 +1,47 @@
+# Datasources do Grafana (provisionados; não editáveis pela UI).
+apiVersion: 1
+datasources:
+  - name: platform_ops
+    uid: platform-ops
+    type: grafana-postgresql-datasource
+    access: proxy
+    url: postgres:5432
+    user: grafana_reader
+    jsonData:
+      database: platform_ops
+      sslmode: disable
+      postgresVersion: 1700
+      timescaledb: false
+    secureJsonData:
+      password: ${GRAFANA_DB_PASSWORD}
+    isDefault: true
+    editable: false
+
+  - name: airflow
+    uid: airflow-db
+    type: grafana-postgresql-datasource
+    access: proxy
+    url: postgres:5432
+    user: grafana_reader
+    jsonData:
+      database: airflow
+      sslmode: disable
+      postgresVersion: 1700
+    secureJsonData:
+      password: ${GRAFANA_DB_PASSWORD}
+    editable: false
+
+  # somente crm.outbox (dashboard do gerador sintético)
+  - name: crm
+    uid: crm-db
+    type: grafana-postgresql-datasource
+    access: proxy
+    url: postgres:5432
+    user: grafana_reader
+    jsonData:
+      database: crm
+      sslmode: disable
+      postgresVersion: 1700
+    secureJsonData:
+      password: ${GRAFANA_DB_PASSWORD}
+    editable: false

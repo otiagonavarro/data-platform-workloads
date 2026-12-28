@@ -1,0 +1,132 @@
+# Contrato do tópico crm.sales.order.v1 (JSON Schema 2020-12 em YAML).
+# GERADO por `crm-synth contracts export` — não edite à mão.
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: urn:crm:events:sales:order:v1
+$defs:
+  Order:
+    additionalProperties: false
+    description: Pedidos gerados a partir de oportunidades ganhas.
+    properties:
+      order_id:
+        format: uuid
+        title: Order Id
+        type: string
+      order_number:
+        title: Order Number
+        type: string
+      account_id:
+        format: uuid
+        title: Account Id
+        type: string
+      opportunity_id:
+        format: uuid
+        title: Opportunity Id
+        type: string
+      status:
+        enum:
+        - booked
+        - activated
+        - invoiced
+        - cancelled
+        title: Status
+        type: string
+      total_amount:
+        anyOf:
+        - type: number
+        - type: string
+        title: Total Amount
+      currency:
+        title: Currency
+        type: string
+      booked_at:
+        format: date-time
+        title: Booked At
+        type: string
+      activated_at:
+        anyOf:
+        - format: date-time
+          type: string
+        - type: 'null'
+        default: null
+        title: Activated At
+      created_at:
+        format: date-time
+        title: Created At
+        type: string
+      updated_at:
+        format: date-time
+        title: Updated At
+        type: string
+    required:
+    - order_id
+    - order_number
+    - account_id
+    - opportunity_id
+    - status
+    - total_amount
+    - currency
+    - booked_at
+    - created_at
+    - updated_at
+    title: Order
+    type: object
+properties:
+  specversion:
+    const: '1.0'
+    default: '1.0'
+    title: Specversion
+    type: string
+  id:
+    format: uuid
+    title: Id
+    type: string
+  source:
+    default: urn:crm:crm-synth
+    title: Source
+    type: string
+  type:
+    description: crm.<domain>.<entity>.<action>
+    title: Type
+    type: string
+  subject:
+    description: Chave primária da entidade
+    title: Subject
+    type: string
+  time:
+    format: date-time
+    title: Time
+    type: string
+  datacontenttype:
+    const: application/json
+    default: application/json
+    title: Datacontenttype
+    type: string
+  dataschema:
+    title: Dataschema
+    type: string
+  domain:
+    title: Domain
+    type: string
+  entity:
+    title: Entity
+    type: string
+  operation:
+    enum:
+    - created
+    - updated
+    - deleted
+    title: Operation
+    type: string
+  data:
+    $ref: '#/$defs/Order'
+required:
+- type
+- subject
+- time
+- dataschema
+- domain
+- entity
+- operation
+- data
+title: crm.sales.order.v1
+type: object

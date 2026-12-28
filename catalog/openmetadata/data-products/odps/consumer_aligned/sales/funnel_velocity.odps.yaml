@@ -1,0 +1,38 @@
+# Data product ODPS v1.1.0 (Bitol). Output ports referenciam contratos ODCS em ../../data-contracts/odcs.
+apiVersion: v1.1.0
+kind: DataProduct
+id: crm-lakehouse-funnel-velocity
+name: funnel_velocity
+version: 1.0.0
+status: active
+domain: sales
+tenant: data-platform
+tags:
+- crm
+- consumer_aligned
+- sales
+description:
+  purpose: tempo em cada estágio do funil, derivado dos eventos de domínio.
+  usage: 'Consumo analítico/BI via Trino: lakehouse.consumer_aligned.sales__opportunity_stage_history.'
+  limitations: Dados sintéticos; atualizado após cada build do source-aligned.
+inputPorts:
+- name: crm_events__opportunity_events
+  version: 1.0.0
+  contractId: crm-lakehouse-source-aligned-crm-events--opportunity-events
+outputPorts:
+- name: sales__opportunity_stage_history
+  description: Tabela Iceberg lakehouse.consumer_aligned.sales__opportunity_stage_history
+  type: tables
+  version: 1.0.0
+  contractId: crm-lakehouse-consumer-aligned-sales--opportunity-stage-history
+team:
+  name: sales-ops
+  members:
+  - username: sales-ops
+    role: owner
+customProperties:
+- property: layer
+  value: consumer_aligned
+- property: displayName
+  value: Funnel Velocity
+productCreatedTs: '2026-12-28T00:00:00Z'

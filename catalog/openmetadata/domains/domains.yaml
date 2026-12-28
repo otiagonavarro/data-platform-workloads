@@ -1,0 +1,25 @@
+# Domínios do OpenMetadata (Data Mesh). domainType: Source-aligned | Consumer-aligned | Aggregate.
+# Aplicado por scripts/contracts.py apply antes dos data products.
+domains:
+  - name: crm
+    displayName: CRM
+    domainType: Source-aligned
+    description: >-
+      Domínio alinhado à fonte: o sistema de CRM operacional (Postgres + eventos de domínio no Redpanda).
+      Publica os data products source-aligned (estado via CDC e log de eventos).
+  - name: sales
+    displayName: Vendas
+    domainType: Consumer-aligned
+    description: Pipeline comercial, velocidade do funil e performance de vendedores.
+  - name: customer
+    displayName: Clientes
+    domainType: Consumer-aligned
+    description: Visão 360 das contas (receita, engajamento, atendimento e saúde).
+  - name: service
+    displayName: Atendimento
+    domainType: Consumer-aligned
+    description: SLA e qualidade do atendimento (chamados, primeira resposta, resolução, CSAT).
+  - name: marketing
+    displayName: Marketing
+    domainType: Consumer-aligned
+    description: Performance de campanhas (funil, custo por lead, ROI).

@@ -1,0 +1,105 @@
+# Prometheus da plataforma: scrape de todos os serviços do compose.
+# Métricas nativas: Redpanda, Lakekeeper, Trino, OpenMetadata, Grafana.
+# Via exporters: Postgres (postgres-exporter), Elasticsearch, containers (cAdvisor), disponibilidade (blackbox).
+# Via OTLP -> otel-collector: RustFS e Airflow.
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+scrape_configs:
+  - job_name: prometheus
+    static_configs: [{targets: ["localhost:9090"], labels: {service: prometheus}}]
+
+  - job_name: otel-collector      # RustFS e Airflow (OTLP)
+    honor_labels: true
+    static_configs: [{targets: ["otel-collector:8889"]}]
+    metric_relabel_configs:
+      # o label job vem do service.name OTLP ("RustFS", "airflow"); service padroniza com os demais jobs
+      - source_labels: [job]
+        regex: RustFS
+        target_label: service
+        replacement: rustfs
+      - source_labels: [job]
+        regex: airflow
+        target_label: service
+        replacement: airflow
+
+  - job_name: postgres
+    static_configs: [{targets: ["postgres-exporter:9187"], labels: {service: postgres}}]
+
+  - job_name: redpanda
+    metrics_path: /public_metrics
+    static_configs: [{targets: ["redpanda:9644"], labels: {service: redpanda}}]
+
+  - job_name: lakekeeper
+    static_configs: [{targets: ["lakekeeper:9000"], labels: {service: lakekeeper}}]
+
+  - job_name: trino
+    http_headers:
+      X-Trino-User: {values: ["prometheus"]}
+    static_configs: [{targets: ["trino:8080"], labels: {service: trino}}]
+
+  - job_name: openmetadata
+    metrics_path: /prometheus
+    static_configs: [{targets: ["openmetadata-server:8586"], labels: {service: openmetadata}}]
+
+  - job_name: elasticsearch
+    static_configs: [{targets: ["elasticsearch-exporter:9114"], labels: {service: elasticsearch}}]
+
+  - job_name: grafana
+    static_configs: [{targets: ["grafana:3000"], labels: {service: grafana}}]
+
+  - job_name: cadvisor
+    static_configs: [{targets: ["cadvisor:8080"], labels: {service: cadvisor}}]
+    metric_relabel_configs:
+      # node kind do Airbyte (abctl) não tem labels do compose
+      - source_labels: [name]
+        regex: airbyte-abctl-control-plane
+        target_label: container_label_com_docker_compose_service
+        replacement: airbyte
+      # só containers do compose + Airbyte (descarta cgroups do sistema)
+      - source_labels: [container_label_com_docker_compose_service]
+        regex: ""
+        action: drop
+
+  # disponibilidade: um alvo por serviço (label service) — painel "Plataforma — visão geral"
+  - job_name: blackbox-http
+    metrics_path: /probe
+    params: {module: [http_2xx]}
+    static_configs:
+      - targets:
+          - http://rustfs:9000/health|rustfs
+          - http://lakekeeper:8181/health|lakekeeper
+          - http://trino:8080/v1/info|trino
+          - http://redpanda:9644/v1/status/ready|redpanda
+          - http://redpanda:8081/subjects|schema-registry
+          - http://redpanda-console:8080/admin/health|redpanda-console
+          - http://airflow-apiserver:8080/api/v2/monitor/health|airflow
+          - http://openmetadata-server:8586/healthcheck|openmetadata
+          - http://elasticsearch:9200/_cluster/health|elasticsearch
+          - http://grafana:3000/api/health|grafana
+          # Airbyte (abctl/kind) publicado no host; ajuste a porta se mudou AIRBYTE_PORT
+          - http://host.docker.internal:18080/api/v1/health|airbyte
+    relabel_configs: &blackbox-relabel
+      - source_labels: [__address__]
+        regex: "(.*)\\|(.*)"
+        target_label: __param_target
+        replacement: "$1"
+      - source_labels: [__address__]
+        regex: "(.*)\\|(.*)"
+        target_label: service
+        replacement: "$2"
+      - source_labels: [__param_target]
+        target_label: instance
+      - target_label: __address__
+        replacement: blackbox-exporter:9115
+
+  - job_name: blackbox-tcp
+    metrics_path: /probe
+    params: {module: [tcp_connect]}
+    static_configs:
+      - targets:
+          - postgres:5432|postgres
+          - redpanda:9092|redpanda-kafka
+          - dag-dispatcher:8080|dag-dispatcher
+    relabel_configs: *blackbox-relabel

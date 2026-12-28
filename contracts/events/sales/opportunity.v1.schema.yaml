@@ -1,0 +1,175 @@
+# Contrato do tópico crm.sales.opportunity.v1 (JSON Schema 2020-12 em YAML).
+# GERADO por `crm-synth contracts export` — não edite à mão.
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: urn:crm:events:sales:opportunity:v1
+$defs:
+  Opportunity:
+    additionalProperties: false
+    description: Oportunidades de venda.
+    properties:
+      opportunity_id:
+        format: uuid
+        title: Opportunity Id
+        type: string
+      account_id:
+        format: uuid
+        title: Account Id
+        type: string
+      primary_contact_id:
+        anyOf:
+        - format: uuid
+          type: string
+        - type: 'null'
+        default: null
+        title: Primary Contact Id
+      owner_id:
+        format: uuid
+        title: Owner Id
+        type: string
+      campaign_id:
+        anyOf:
+        - format: uuid
+          type: string
+        - type: 'null'
+        default: null
+        title: Campaign Id
+      name:
+        title: Name
+        type: string
+      type:
+        enum:
+        - new_business
+        - upsell
+        - renewal
+        title: Type
+        type: string
+      stage:
+        enum:
+        - prospecting
+        - qualification
+        - needs_analysis
+        - proposal
+        - negotiation
+        - closed_won
+        - closed_lost
+        title: Stage
+        type: string
+      amount:
+        anyOf:
+        - type: number
+        - type: string
+        title: Amount
+      currency:
+        title: Currency
+        type: string
+      probability:
+        title: Probability
+        type: integer
+      expected_close_date:
+        format: date
+        title: Expected Close Date
+        type: string
+      closed_at:
+        anyOf:
+        - format: date-time
+          type: string
+        - type: 'null'
+        default: null
+        title: Closed At
+      is_closed:
+        title: Is Closed
+        type: boolean
+      is_won:
+        title: Is Won
+        type: boolean
+      loss_reason:
+        anyOf:
+        - type: string
+        - type: 'null'
+        default: null
+        title: Loss Reason
+      created_at:
+        format: date-time
+        title: Created At
+        type: string
+      updated_at:
+        format: date-time
+        title: Updated At
+        type: string
+    required:
+    - opportunity_id
+    - account_id
+    - owner_id
+    - name
+    - type
+    - stage
+    - amount
+    - currency
+    - probability
+    - expected_close_date
+    - is_closed
+    - is_won
+    - created_at
+    - updated_at
+    title: Opportunity
+    type: object
+properties:
+  specversion:
+    const: '1.0'
+    default: '1.0'
+    title: Specversion
+    type: string
+  id:
+    format: uuid
+    title: Id
+    type: string
+  source:
+    default: urn:crm:crm-synth
+    title: Source
+    type: string
+  type:
+    description: crm.<domain>.<entity>.<action>
+    title: Type
+    type: string
+  subject:
+    description: Chave primária da entidade
+    title: Subject
+    type: string
+  time:
+    format: date-time
+    title: Time
+    type: string
+  datacontenttype:
+    const: application/json
+    default: application/json
+    title: Datacontenttype
+    type: string
+  dataschema:
+    title: Dataschema
+    type: string
+  domain:
+    title: Domain
+    type: string
+  entity:
+    title: Entity
+    type: string
+  operation:
+    enum:
+    - created
+    - updated
+    - deleted
+    title: Operation
+    type: string
+  data:
+    $ref: '#/$defs/Opportunity'
+required:
+- type
+- subject
+- time
+- dataschema
+- domain
+- entity
+- operation
+- data
+title: crm.sales.opportunity.v1
+type: object

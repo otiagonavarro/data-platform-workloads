@@ -1,0 +1,228 @@
+# Data contract ODCS v3.1.0. GERADO por catalog/openmetadata/scripts/contracts.py generate
+# a partir do dbt (descrições, tipos, meta e testes). Altere o modelo dbt, não este arquivo.
+apiVersion: v3.1.0
+kind: DataContract
+id: crm-lakehouse-source-aligned-crm-db--campaigns
+name: crm_db__campaigns
+version: 1.0.0
+status: active
+domain: crm
+dataProduct: crm_operational_state
+tenant: data-platform
+tags:
+- crm
+- source_aligned
+- crm
+description:
+  purpose: Source-aligned | estado corrente de crm.campaigns (CDC Airbyte). Campanhas de marketing.
+  usage: 'Consumo via Trino: SELECT ... FROM lakehouse.source_aligned.crm_db__campaigns'
+  limitations: Dados sintéticos gerados pelo crm-synth; não usar para decisões reais.
+servers:
+- server: lakehouse-trino-local
+  type: trino
+  environment: local
+  host: trino
+  port: 8080
+  catalog: lakehouse
+  schema: source_aligned
+  description: Iceberg (RustFS + Lakekeeper) via Trino
+schema:
+- name: crm_db__campaigns
+  physicalName: crm_db__campaigns
+  physicalType: table
+  logicalType: object
+  businessName: campaigns
+  description: Source-aligned | estado corrente de crm.campaigns (CDC Airbyte). Campanhas de marketing.
+  properties:
+  - name: campaign_id
+    logicalType: string
+    physicalType: varchar
+    required: true
+    unique: true
+    primaryKey: true
+    primaryKeyPosition: 1
+    quality:
+    - name: relationships_crm_db__campaign_members_campaign_id__campaign_id__ref_crm_db__campaigns_
+      type: sql
+      dimension: consistency
+      mustBe: 0
+      description: campaign_id deve existir em crm_db__campaigns.campaign_id
+      query: SELECT count(*) FROM lakehouse.source_aligned.crm_db__campaigns c LEFT JOIN lakehouse.source_aligned.crm_db__campaigns
+        p ON c.campaign_id = p.campaign_id WHERE c.campaign_id IS NOT NULL AND p.campaign_id IS NULL
+      severity: warning
+      customProperties:
+      - property: dbtTest
+        value: test.crm_lakehouse.relationships_crm_db__campaign_members_campaign_id__campaign_id__ref_crm_db__campaigns_.faba8056df
+    - name: relationships_crm_db__leads_campaign_id__campaign_id__ref_crm_db__campaigns_
+      type: sql
+      dimension: consistency
+      mustBe: 0
+      description: campaign_id deve existir em crm_db__campaigns.campaign_id
+      query: SELECT count(*) FROM lakehouse.source_aligned.crm_db__campaigns c LEFT JOIN lakehouse.source_aligned.crm_db__campaigns
+        p ON c.campaign_id = p.campaign_id WHERE c.campaign_id IS NOT NULL AND p.campaign_id IS NULL
+      severity: warning
+      customProperties:
+      - property: dbtTest
+        value: test.crm_lakehouse.relationships_crm_db__leads_campaign_id__campaign_id__ref_crm_db__campaigns_.6dbe4d2c77
+    - name: relationships_crm_db__opportunities_campaign_id__campaign_id__ref_crm_db__campaigns_
+      type: sql
+      dimension: consistency
+      mustBe: 0
+      description: campaign_id deve existir em crm_db__campaigns.campaign_id
+      query: SELECT count(*) FROM lakehouse.source_aligned.crm_db__campaigns c LEFT JOIN lakehouse.source_aligned.crm_db__campaigns
+        p ON c.campaign_id = p.campaign_id WHERE c.campaign_id IS NOT NULL AND p.campaign_id IS NULL
+      severity: warning
+      customProperties:
+      - property: dbtTest
+        value: test.crm_lakehouse.relationships_crm_db__opportunities_campaign_id__campaign_id__ref_crm_db__campaigns_.5707020019
+    - name: unique_crm_db__campaigns_campaign_id
+      type: library
+      metric: duplicateValues
+      mustBe: 0
+      dimension: uniqueness
+      severity: error
+      customProperties:
+      - property: dbtTest
+        value: test.crm_lakehouse.unique_crm_db__campaigns_campaign_id.1afab38fbf
+    - name: not_null_crm_db__campaigns_campaign_id
+      type: library
+      metric: nullValues
+      mustBe: 0
+      dimension: completeness
+      severity: error
+      customProperties:
+      - property: dbtTest
+        value: test.crm_lakehouse.not_null_crm_db__campaigns_campaign_id.a814128c60
+  - name: name
+    logicalType: string
+    physicalType: varchar
+  - name: channel
+    logicalType: string
+    physicalType: varchar
+    quality:
+    - name: accepted_values_crm_db__campaigns_channel__email__paid_search__social__event__webinar__content__partner
+      type: library
+      metric: invalidValues
+      arguments:
+        validValues:
+        - email
+        - paid_search
+        - social
+        - event
+        - webinar
+        - content
+        - partner
+      mustBe: 0
+      dimension: conformity
+      severity: error
+      customProperties:
+      - property: dbtTest
+        value: test.crm_lakehouse.accepted_values_crm_db__campaigns_channel__email__paid_search__social__event__webinar__content__partner.61c8fee58c
+  - name: status
+    logicalType: string
+    physicalType: varchar
+    quality:
+    - name: accepted_values_crm_db__campaigns_status__planned__active__completed__aborted
+      type: library
+      metric: invalidValues
+      arguments:
+        validValues:
+        - planned
+        - active
+        - completed
+        - aborted
+      mustBe: 0
+      dimension: conformity
+      severity: error
+      customProperties:
+      - property: dbtTest
+        value: test.crm_lakehouse.accepted_values_crm_db__campaigns_status__planned__active__completed__aborted.1671d8dc05
+  - name: budget
+    logicalType: number
+    physicalType: decimal(18,2)
+  - name: actual_cost
+    logicalType: number
+    physicalType: decimal(18,2)
+  - name: start_date
+    logicalType: date
+    physicalType: date
+  - name: end_date
+    logicalType: date
+    physicalType: date
+  - name: owner_id
+    logicalType: string
+    physicalType: varchar
+    required: true
+    quality:
+    - name: not_null_crm_db__campaigns_owner_id
+      type: library
+      metric: nullValues
+      mustBe: 0
+      dimension: completeness
+      severity: error
+      customProperties:
+      - property: dbtTest
+        value: test.crm_lakehouse.not_null_crm_db__campaigns_owner_id.0bde3523f3
+    - name: relationships_crm_db__campaigns_owner_id__user_id__ref_crm_db__users_
+      type: sql
+      dimension: consistency
+      mustBe: 0
+      description: owner_id deve existir em crm_db__users.user_id
+      query: SELECT count(*) FROM lakehouse.source_aligned.crm_db__campaigns c LEFT JOIN lakehouse.source_aligned.crm_db__users
+        p ON c.owner_id = p.user_id WHERE c.owner_id IS NOT NULL AND p.user_id IS NULL
+      severity: warning
+      customProperties:
+      - property: dbtTest
+        value: test.crm_lakehouse.relationships_crm_db__campaigns_owner_id__user_id__ref_crm_db__users_.b76076d1eb
+  - name: created_at
+    logicalType: timestamp
+    physicalType: timestamp(6) with time zone
+  - name: updated_at
+    logicalType: timestamp
+    physicalType: timestamp(6) with time zone
+  - name: _is_deleted
+    logicalType: boolean
+    physicalType: boolean
+  - name: _cdc_lsn
+    logicalType: integer
+    physicalType: bigint
+  - name: _cdc_updated_at
+    logicalType: timestamp
+    physicalType: timestamp(6) with time zone
+  - name: _extracted_at
+    logicalType: timestamp
+    physicalType: timestamp(6) with time zone
+  quality:
+  - name: crm_db__campaigns__not_empty
+    type: library
+    metric: rowCount
+    mustBeGreaterThan: 0
+    dimension: completeness
+    severity: error
+team:
+  name: data-platform
+  members:
+  - username: data-platform
+    role: owner
+slaProperties:
+- property: latency
+  value: 1
+  unit: h
+  description: landing -> source_aligned
+- property: frequency
+  value: 30
+  unit: m
+  description: disparado por novos dados na landing
+- property: retention
+  value: 365
+  unit: d
+customProperties:
+- property: layer
+  value: source_aligned
+- property: dbtModel
+  value: model.crm_lakehouse.crm_db__campaigns
+- property: sourceSystem
+  value: crm_postgres
+authoritativeDefinitions:
+- type: implementation
+  url: transformation/dbt/models/source_aligned/crm_db/crm_db__campaigns.sql

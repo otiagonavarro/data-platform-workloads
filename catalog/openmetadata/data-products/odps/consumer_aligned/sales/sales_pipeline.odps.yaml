@@ -1,0 +1,56 @@
+# Data product ODPS v1.1.0 (Bitol). Output ports referenciam contratos ODCS em ../../data-contracts/odcs.
+apiVersion: v1.1.0
+kind: DataProduct
+id: crm-lakehouse-sales-pipeline
+name: sales_pipeline
+version: 1.0.0
+status: active
+domain: sales
+tenant: data-platform
+tags:
+- crm
+- consumer_aligned
+- sales
+description:
+  purpose: pipeline comercial por oportunidade, com valor ponderado e atraso.
+  usage: 'Consumo analítico/BI via Trino: lakehouse.consumer_aligned.sales__opportunity_pipeline.'
+  limitations: Dados sintéticos; atualizado após cada build do source-aligned.
+inputPorts:
+- name: crm_db__accounts
+  version: 1.0.0
+  contractId: crm-lakehouse-source-aligned-crm-db--accounts
+- name: crm_db__campaigns
+  version: 1.0.0
+  contractId: crm-lakehouse-source-aligned-crm-db--campaigns
+- name: crm_db__opportunities
+  version: 1.0.0
+  contractId: crm-lakehouse-source-aligned-crm-db--opportunities
+- name: crm_db__opportunity_line_items
+  version: 1.0.0
+  contractId: crm-lakehouse-source-aligned-crm-db--opportunity-line-items
+- name: crm_db__products
+  version: 1.0.0
+  contractId: crm-lakehouse-source-aligned-crm-db--products
+- name: crm_db__teams
+  version: 1.0.0
+  contractId: crm-lakehouse-source-aligned-crm-db--teams
+- name: crm_db__users
+  version: 1.0.0
+  contractId: crm-lakehouse-source-aligned-crm-db--users
+outputPorts:
+- name: sales__opportunity_pipeline
+  description: Tabela Iceberg lakehouse.consumer_aligned.sales__opportunity_pipeline
+  type: tables
+  version: 1.0.0
+  contractId: crm-lakehouse-consumer-aligned-sales--opportunity-pipeline
+team:
+  name: sales-ops
+  members:
+  - username: sales-ops
+    role: owner
+customProperties:
+- property: layer
+  value: consumer_aligned
+- property: displayName
+  value: Sales Pipeline
+productCreatedTs: '2026-12-28T00:00:00Z'

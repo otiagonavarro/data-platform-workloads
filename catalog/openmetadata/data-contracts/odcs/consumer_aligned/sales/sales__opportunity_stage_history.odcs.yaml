@@ -1,0 +1,102 @@
+# Data contract ODCS v3.1.0. GERADO por catalog/openmetadata/scripts/contracts.py generate
+# a partir do dbt (descrições, tipos, meta e testes). Altere o modelo dbt, não este arquivo.
+apiVersion: v3.1.0
+kind: DataContract
+id: crm-lakehouse-consumer-aligned-sales--opportunity-stage-history
+name: sales__opportunity_stage_history
+version: 1.0.0
+status: active
+domain: sales
+dataProduct: funnel_velocity
+tenant: data-platform
+tags:
+- crm
+- consumer_aligned
+- sales
+description:
+  purpose: Consumer-aligned (sales) | tempo em cada estágio do funil, derivado dos eventos de domínio.
+  usage: 'Consumo via Trino: SELECT ... FROM lakehouse.consumer_aligned.sales__opportunity_stage_history'
+  limitations: Dados sintéticos gerados pelo crm-synth; não usar para decisões reais.
+servers:
+- server: lakehouse-trino-local
+  type: trino
+  environment: local
+  host: trino
+  port: 8080
+  catalog: lakehouse
+  schema: consumer_aligned
+  description: Iceberg (RustFS + Lakekeeper) via Trino
+schema:
+- name: sales__opportunity_stage_history
+  physicalName: sales__opportunity_stage_history
+  physicalType: table
+  logicalType: object
+  businessName: opportunity stage history
+  description: Consumer-aligned (sales) | tempo em cada estágio do funil, derivado dos eventos de domínio.
+  properties:
+  - name: opportunity_id
+    logicalType: string
+    physicalType: varchar
+    required: true
+    quality:
+    - name: not_null_sales__opportunity_stage_history_opportunity_id
+      type: library
+      metric: nullValues
+      mustBe: 0
+      dimension: completeness
+      severity: error
+      customProperties:
+      - property: dbtTest
+        value: test.crm_lakehouse.not_null_sales__opportunity_stage_history_opportunity_id.0bd106b6ed
+  - name: stage
+    logicalType: string
+    physicalType: varchar
+  - name: next_stage
+    logicalType: string
+    physicalType: varchar
+  - name: entered_at
+    logicalType: timestamp
+    physicalType: timestamp(6) with time zone
+  - name: exited_at
+    logicalType: timestamp
+    physicalType: timestamp(6) with time zone
+  - name: days_in_stage
+    logicalType: number
+    physicalType: double
+  - name: is_current_stage
+    logicalType: boolean
+    physicalType: boolean
+  quality:
+  - name: sales__opportunity_stage_history__not_empty
+    type: library
+    metric: rowCount
+    mustBeGreaterThan: 0
+    dimension: completeness
+    severity: error
+team:
+  name: sales-ops
+  members:
+  - username: sales-ops
+    role: owner
+slaProperties:
+- property: latency
+  value: 2
+  unit: h
+  description: landing -> consumer_aligned
+- property: frequency
+  value: 30
+  unit: m
+  description: após cada build do source_aligned
+- property: retention
+  value: 365
+  unit: d
+customProperties:
+- property: layer
+  value: consumer_aligned
+- property: dbtModel
+  value: model.crm_lakehouse.sales__opportunity_stage_history
+- property: sourceSystem
+  value: lakehouse
+authoritativeDefinitions:
+- type: implementation
+  url: transformation/dbt/models/consumer_aligned/sales/sales__opportunity_stage_history.sql

@@ -1,0 +1,186 @@
+# Contrato do tópico crm.sales.lead.v1 (JSON Schema 2020-12 em YAML).
+# GERADO por `crm-synth contracts export` — não edite à mão.
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: urn:crm:events:sales:lead:v1
+$defs:
+  Lead:
+    additionalProperties: false
+    description: Leads (potenciais clientes ainda não convertidos).
+    properties:
+      lead_id:
+        format: uuid
+        title: Lead Id
+        type: string
+      first_name:
+        title: First Name
+        type: string
+      last_name:
+        title: Last Name
+        type: string
+      email:
+        title: Email
+        type: string
+      phone:
+        anyOf:
+        - type: string
+        - type: 'null'
+        default: null
+        title: Phone
+      company_name:
+        title: Company Name
+        type: string
+      job_title:
+        anyOf:
+        - type: string
+        - type: 'null'
+        default: null
+        title: Job Title
+      source:
+        enum:
+        - website
+        - campaign
+        - referral
+        - event
+        - outbound
+        - partner
+        title: Source
+        type: string
+      status:
+        enum:
+        - new
+        - contacted
+        - qualified
+        - disqualified
+        - converted
+        title: Status
+        type: string
+      score:
+        title: Score
+        type: integer
+      campaign_id:
+        anyOf:
+        - format: uuid
+          type: string
+        - type: 'null'
+        default: null
+        title: Campaign Id
+      owner_id:
+        format: uuid
+        title: Owner Id
+        type: string
+      converted_account_id:
+        anyOf:
+        - format: uuid
+          type: string
+        - type: 'null'
+        default: null
+        title: Converted Account Id
+      converted_contact_id:
+        anyOf:
+        - format: uuid
+          type: string
+        - type: 'null'
+        default: null
+        title: Converted Contact Id
+      converted_opportunity_id:
+        anyOf:
+        - format: uuid
+          type: string
+        - type: 'null'
+        default: null
+        title: Converted Opportunity Id
+      converted_at:
+        anyOf:
+        - format: date-time
+          type: string
+        - type: 'null'
+        default: null
+        title: Converted At
+      disqualified_reason:
+        anyOf:
+        - type: string
+        - type: 'null'
+        default: null
+        title: Disqualified Reason
+      created_at:
+        format: date-time
+        title: Created At
+        type: string
+      updated_at:
+        format: date-time
+        title: Updated At
+        type: string
+    required:
+    - lead_id
+    - first_name
+    - last_name
+    - email
+    - company_name
+    - source
+    - status
+    - score
+    - owner_id
+    - created_at
+    - updated_at
+    title: Lead
+    type: object
+properties:
+  specversion:
+    const: '1.0'
+    default: '1.0'
+    title: Specversion
+    type: string
+  id:
+    format: uuid
+    title: Id
+    type: string
+  source:
+    default: urn:crm:crm-synth
+    title: Source
+    type: string
+  type:
+    description: crm.<domain>.<entity>.<action>
+    title: Type
+    type: string
+  subject:
+    description: Chave primária da entidade
+    title: Subject
+    type: string
+  time:
+    format: date-time
+    title: Time
+    type: string
+  datacontenttype:
+    const: application/json
+    default: application/json
+    title: Datacontenttype
+    type: string
+  dataschema:
+    title: Dataschema
+    type: string
+  domain:
+    title: Domain
+    type: string
+  entity:
+    title: Entity
+    type: string
+  operation:
+    enum:
+    - created
+    - updated
+    - deleted
+    title: Operation
+    type: string
+  data:
+    $ref: '#/$defs/Lead'
+required:
+- type
+- subject
+- time
+- dataschema
+- domain
+- entity
+- operation
+- data
+title: crm.sales.lead.v1
+type: object

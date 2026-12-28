@@ -1,0 +1,59 @@
+# Data product ODPS v1.1.0 (Bitol). Output ports referenciam contratos ODCS em ../../data-contracts/odcs.
+apiVersion: v1.1.0
+kind: DataProduct
+id: crm-lakehouse-account-360
+name: account_360
+version: 1.0.0
+status: active
+domain: customer
+tenant: data-platform
+tags:
+- crm
+- consumer_aligned
+- customer
+description:
+  purpose: visão 360 da conta com health status.
+  usage: 'Consumo analítico/BI via Trino: lakehouse.consumer_aligned.customer__account_360.'
+  limitations: Dados sintéticos; atualizado após cada build do source-aligned.
+inputPorts:
+- name: crm_db__accounts
+  version: 1.0.0
+  contractId: crm-lakehouse-source-aligned-crm-db--accounts
+- name: crm_db__activities
+  version: 1.0.0
+  contractId: crm-lakehouse-source-aligned-crm-db--activities
+- name: crm_db__cases
+  version: 1.0.0
+  contractId: crm-lakehouse-source-aligned-crm-db--cases
+- name: crm_db__contacts
+  version: 1.0.0
+  contractId: crm-lakehouse-source-aligned-crm-db--contacts
+- name: crm_db__opportunities
+  version: 1.0.0
+  contractId: crm-lakehouse-source-aligned-crm-db--opportunities
+- name: crm_db__orders
+  version: 1.0.0
+  contractId: crm-lakehouse-source-aligned-crm-db--orders
+- name: crm_db__teams
+  version: 1.0.0
+  contractId: crm-lakehouse-source-aligned-crm-db--teams
+- name: crm_db__users
+  version: 1.0.0
+  contractId: crm-lakehouse-source-aligned-crm-db--users
+outputPorts:
+- name: customer__account_360
+  description: Tabela Iceberg lakehouse.consumer_aligned.customer__account_360
+  type: tables
+  version: 1.0.0
+  contractId: crm-lakehouse-consumer-aligned-customer--account-360
+team:
+  name: customer-success
+  members:
+  - username: customer-success
+    role: owner
+customProperties:
+- property: layer
+  value: consumer_aligned
+- property: displayName
+  value: Account 360
+productCreatedTs: '2026-12-28T00:00:00Z'

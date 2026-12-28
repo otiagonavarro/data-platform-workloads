@@ -1,0 +1,120 @@
+# Contrato do tópico crm.organization.user.v1 (JSON Schema 2020-12 em YAML).
+# GERADO por `crm-synth contracts export` — não edite à mão.
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: urn:crm:events:organization:user:v1
+$defs:
+  User:
+    additionalProperties: false
+    description: Usuários internos do CRM (vendedores, agentes, marketing).
+    properties:
+      user_id:
+        format: uuid
+        title: User Id
+        type: string
+      team_id:
+        format: uuid
+        title: Team Id
+        type: string
+      full_name:
+        title: Full Name
+        type: string
+      email:
+        title: Email
+        type: string
+      role:
+        enum:
+        - sdr
+        - account_executive
+        - account_manager
+        - support_agent
+        - marketing_manager
+        - sales_manager
+        title: Role
+        type: string
+      is_active:
+        title: Is Active
+        type: boolean
+      hired_at:
+        format: date
+        title: Hired At
+        type: string
+      created_at:
+        format: date-time
+        title: Created At
+        type: string
+      updated_at:
+        format: date-time
+        title: Updated At
+        type: string
+    required:
+    - user_id
+    - team_id
+    - full_name
+    - email
+    - role
+    - is_active
+    - hired_at
+    - created_at
+    - updated_at
+    title: User
+    type: object
+properties:
+  specversion:
+    const: '1.0'
+    default: '1.0'
+    title: Specversion
+    type: string
+  id:
+    format: uuid
+    title: Id
+    type: string
+  source:
+    default: urn:crm:crm-synth
+    title: Source
+    type: string
+  type:
+    description: crm.<domain>.<entity>.<action>
+    title: Type
+    type: string
+  subject:
+    description: Chave primária da entidade
+    title: Subject
+    type: string
+  time:
+    format: date-time
+    title: Time
+    type: string
+  datacontenttype:
+    const: application/json
+    default: application/json
+    title: Datacontenttype
+    type: string
+  dataschema:
+    title: Dataschema
+    type: string
+  domain:
+    title: Domain
+    type: string
+  entity:
+    title: Entity
+    type: string
+  operation:
+    enum:
+    - created
+    - updated
+    - deleted
+    title: Operation
+    type: string
+  data:
+    $ref: '#/$defs/User'
+required:
+- type
+- subject
+- time
+- dataschema
+- domain
+- entity
+- operation
+- data
+title: crm.organization.user.v1
+type: object

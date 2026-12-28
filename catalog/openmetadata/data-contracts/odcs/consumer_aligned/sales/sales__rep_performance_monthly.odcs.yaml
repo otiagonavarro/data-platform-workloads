@@ -1,0 +1,97 @@
+# Data contract ODCS v3.1.0. GERADO por catalog/openmetadata/scripts/contracts.py generate
+# a partir do dbt (descrições, tipos, meta e testes). Altere o modelo dbt, não este arquivo.
+apiVersion: v3.1.0
+kind: DataContract
+id: crm-lakehouse-consumer-aligned-sales--rep-performance-monthly
+name: sales__rep_performance_monthly
+version: 1.0.0
+status: active
+domain: sales
+dataProduct: sales_performance
+tenant: data-platform
+tags:
+- crm
+- consumer_aligned
+- sales
+description:
+  purpose: Consumer-aligned (sales) | ganhos, win rate e ciclo de venda por vendedor/mês.
+  usage: 'Consumo via Trino: SELECT ... FROM lakehouse.consumer_aligned.sales__rep_performance_monthly'
+  limitations: Dados sintéticos gerados pelo crm-synth; não usar para decisões reais.
+servers:
+- server: lakehouse-trino-local
+  type: trino
+  environment: local
+  host: trino
+  port: 8080
+  catalog: lakehouse
+  schema: consumer_aligned
+  description: Iceberg (RustFS + Lakekeeper) via Trino
+schema:
+- name: sales__rep_performance_monthly
+  physicalName: sales__rep_performance_monthly
+  physicalType: table
+  logicalType: object
+  businessName: rep performance monthly
+  description: Consumer-aligned (sales) | ganhos, win rate e ciclo de venda por vendedor/mês.
+  properties:
+  - name: month
+    logicalType: date
+    physicalType: date
+  - name: owner_id
+    logicalType: string
+    physicalType: varchar
+  - name: owner_name
+    logicalType: string
+    physicalType: varchar
+  - name: owner_team
+    logicalType: string
+    physicalType: varchar
+  - name: closed_opportunities
+    logicalType: integer
+    physicalType: bigint
+  - name: won_opportunities
+    logicalType: integer
+    physicalType: bigint
+  - name: won_amount
+    logicalType: number
+    physicalType: decimal(38,2)
+  - name: win_rate
+    logicalType: number
+    physicalType: double
+  - name: avg_sales_cycle_days
+    logicalType: number
+    physicalType: double
+  quality:
+  - name: sales__rep_performance_monthly__not_empty
+    type: library
+    metric: rowCount
+    mustBeGreaterThan: 0
+    dimension: completeness
+    severity: error
+team:
+  name: sales-ops
+  members:
+  - username: sales-ops
+    role: owner
+slaProperties:
+- property: latency
+  value: 2
+  unit: h
+  description: landing -> consumer_aligned
+- property: frequency
+  value: 30
+  unit: m
+  description: após cada build do source_aligned
+- property: retention
+  value: 365
+  unit: d
+customProperties:
+- property: layer
+  value: consumer_aligned
+- property: dbtModel
+  value: model.crm_lakehouse.sales__rep_performance_monthly
+- property: sourceSystem
+  value: lakehouse
+authoritativeDefinitions:
+- type: implementation
+  url: transformation/dbt/models/consumer_aligned/sales/sales__rep_performance_monthly.sql

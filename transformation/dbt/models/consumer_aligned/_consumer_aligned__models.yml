@@ -1,0 +1,54 @@
+version: 2
+
+models:
+  - name: sales__opportunity_pipeline
+    description: "Consumer-aligned (sales) | pipeline comercial por oportunidade, com valor ponderado e atraso."
+    config:
+      meta: {domain: sales, owner: sales-ops, data_product: sales_pipeline}
+    columns:
+      - name: opportunity_id
+        data_tests: [unique, not_null]
+      - name: weighted_amount
+        data_tests: [not_null]
+
+  - name: sales__opportunity_stage_history
+    description: "Consumer-aligned (sales) | tempo em cada estágio do funil, derivado dos eventos de domínio."
+    config:
+      meta: {domain: sales, owner: sales-ops, data_product: funnel_velocity}
+    columns:
+      - name: opportunity_id
+        data_tests: [not_null]
+
+  - name: sales__rep_performance_monthly
+    description: "Consumer-aligned (sales) | ganhos, win rate e ciclo de venda por vendedor/mês."
+    config:
+      meta: {domain: sales, owner: sales-ops, data_product: sales_performance}
+
+  - name: customer__account_360
+    description: "Consumer-aligned (customer) | visão 360 da conta com health status."
+    config:
+      meta: {domain: customer, owner: customer-success, data_product: account_360}
+    columns:
+      - name: account_id
+        data_tests: [unique, not_null]
+      - name: health_status
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['healthy', 'at_risk', 'disengaged', 'churned']
+
+  - name: service__case_sla
+    description: "Consumer-aligned (service) | SLA de primeira resposta e resolução por chamado."
+    config:
+      meta: {domain: service, owner: support-ops, data_product: case_sla}
+    columns:
+      - name: case_id
+        data_tests: [unique, not_null]
+
+  - name: marketing__campaign_funnel
+    description: "Consumer-aligned (marketing) | funil, custo por lead e ROI por campanha."
+    config:
+      meta: {domain: marketing, owner: marketing-ops, data_product: campaign_performance}
+    columns:
+      - name: campaign_id
+        data_tests: [unique, not_null]

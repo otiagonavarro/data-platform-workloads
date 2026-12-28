@@ -1,0 +1,32 @@
+# Contrato do evento de pipeline enviado ao λ dag-dispatcher (services/dag-dispatcher).
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: urn:data-platform:orchestration:dag-dispatch-event:v1
+title: dag-dispatch-event.v1
+type: object
+additionalProperties: false
+required: [event, source]
+properties:
+  event:
+    type: string
+    description: Tipo do evento, <domínio>.<área>.<ação> (ex. crm.landing.events_loaded). Roteado por routes.yaml.
+    pattern: "^[a-z0-9_]+(\\.[a-z0-9_]+){2,}$"
+  correlation_id:
+    type: string
+    description: Id que atravessa toda a cadeia de DAGs. Gerado pelo dispatcher se ausente.
+  source:
+    type: object
+    description: Execução que publicou o evento.
+    required: [dag_id, run_id]
+    additionalProperties: false
+    properties:
+      dag_id: {type: string}
+      run_id: {type: string}
+      task_id: {type: string}
+  payload:
+    type: object
+    description: Dados de negócio repassados à DAG de destino em dag_run.conf.payload.
+    properties:
+      source:
+        type: string
+        enum: [crm_synth, crm_events, crm_cdc, lakehouse]
+        description: Origem dos dados que motivou o evento.

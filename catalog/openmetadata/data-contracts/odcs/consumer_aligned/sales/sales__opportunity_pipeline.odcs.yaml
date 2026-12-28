@@ -1,0 +1,197 @@
+# Data contract ODCS v3.1.0. GERADO por catalog/openmetadata/scripts/contracts.py generate
+# a partir do dbt (descrições, tipos, meta e testes). Altere o modelo dbt, não este arquivo.
+apiVersion: v3.1.0
+kind: DataContract
+id: crm-lakehouse-consumer-aligned-sales--opportunity-pipeline
+name: sales__opportunity_pipeline
+version: 1.0.0
+status: active
+domain: sales
+dataProduct: sales_pipeline
+tenant: data-platform
+tags:
+- crm
+- consumer_aligned
+- sales
+description:
+  purpose: Consumer-aligned (sales) | pipeline comercial por oportunidade, com valor ponderado e atraso.
+  usage: 'Consumo via Trino: SELECT ... FROM lakehouse.consumer_aligned.sales__opportunity_pipeline'
+  limitations: Dados sintéticos gerados pelo crm-synth; não usar para decisões reais.
+servers:
+- server: lakehouse-trino-local
+  type: trino
+  environment: local
+  host: trino
+  port: 8080
+  catalog: lakehouse
+  schema: consumer_aligned
+  description: Iceberg (RustFS + Lakekeeper) via Trino
+schema:
+- name: sales__opportunity_pipeline
+  physicalName: sales__opportunity_pipeline
+  physicalType: table
+  logicalType: object
+  businessName: opportunity pipeline
+  description: Consumer-aligned (sales) | pipeline comercial por oportunidade, com valor ponderado e atraso.
+  properties:
+  - name: opportunity_id
+    logicalType: string
+    physicalType: varchar
+    required: true
+    unique: true
+    primaryKey: true
+    primaryKeyPosition: 1
+    quality:
+    - name: unique_sales__opportunity_pipeline_opportunity_id
+      type: library
+      metric: duplicateValues
+      mustBe: 0
+      dimension: uniqueness
+      severity: error
+      customProperties:
+      - property: dbtTest
+        value: test.crm_lakehouse.unique_sales__opportunity_pipeline_opportunity_id.6b874b3a72
+    - name: not_null_sales__opportunity_pipeline_opportunity_id
+      type: library
+      metric: nullValues
+      mustBe: 0
+      dimension: completeness
+      severity: error
+      customProperties:
+      - property: dbtTest
+        value: test.crm_lakehouse.not_null_sales__opportunity_pipeline_opportunity_id.dddc2b3fe9
+  - name: opportunity_name
+    logicalType: string
+    physicalType: varchar
+  - name: opportunity_type
+    logicalType: string
+    physicalType: varchar
+  - name: stage
+    logicalType: string
+    physicalType: varchar
+  - name: is_closed
+    logicalType: boolean
+    physicalType: boolean
+  - name: is_won
+    logicalType: boolean
+    physicalType: boolean
+  - name: loss_reason
+    logicalType: string
+    physicalType: varchar
+  - name: amount
+    logicalType: number
+    physicalType: decimal(18,2)
+  - name: currency
+    logicalType: string
+    physicalType: varchar
+  - name: probability
+    logicalType: integer
+    physicalType: integer
+  - name: weighted_amount
+    logicalType: number
+    physicalType: decimal(18,2)
+    required: true
+    quality:
+    - name: not_null_sales__opportunity_pipeline_weighted_amount
+      type: library
+      metric: nullValues
+      mustBe: 0
+      dimension: completeness
+      severity: error
+      customProperties:
+      - property: dbtTest
+        value: test.crm_lakehouse.not_null_sales__opportunity_pipeline_weighted_amount.f8cdb64138
+  - name: expected_close_date
+    logicalType: date
+    physicalType: date
+  - name: created_at
+    logicalType: timestamp
+    physicalType: timestamp(6) with time zone
+  - name: closed_at
+    logicalType: timestamp
+    physicalType: timestamp(6) with time zone
+  - name: age_days
+    logicalType: integer
+    physicalType: bigint
+  - name: is_overdue
+    logicalType: boolean
+    physicalType: boolean
+  - name: account_id
+    logicalType: string
+    physicalType: varchar
+  - name: account_name
+    logicalType: string
+    physicalType: varchar
+  - name: account_segment
+    logicalType: string
+    physicalType: varchar
+  - name: account_industry
+    logicalType: string
+    physicalType: varchar
+  - name: account_state
+    logicalType: string
+    physicalType: varchar
+  - name: owner_id
+    logicalType: string
+    physicalType: varchar
+  - name: owner_name
+    logicalType: string
+    physicalType: varchar
+  - name: owner_team
+    logicalType: string
+    physicalType: varchar
+  - name: owner_region
+    logicalType: string
+    physicalType: varchar
+  - name: campaign_id
+    logicalType: string
+    physicalType: varchar
+  - name: campaign_name
+    logicalType: string
+    physicalType: varchar
+  - name: campaign_channel
+    logicalType: string
+    physicalType: varchar
+  - name: line_items
+    logicalType: integer
+    physicalType: bigint
+  - name: total_quantity
+    logicalType: integer
+    physicalType: bigint
+  - name: product_families
+    logicalType: string
+    physicalType: varchar
+  quality:
+  - name: sales__opportunity_pipeline__not_empty
+    type: library
+    metric: rowCount
+    mustBeGreaterThan: 0
+    dimension: completeness
+    severity: error
+team:
+  name: sales-ops
+  members:
+  - username: sales-ops
+    role: owner
+slaProperties:
+- property: latency
+  value: 2
+  unit: h
+  description: landing -> consumer_aligned
+- property: frequency
+  value: 30
+  unit: m
+  description: após cada build do source_aligned
+- property: retention
+  value: 365
+  unit: d
+customProperties:
+- property: layer
+  value: consumer_aligned
+- property: dbtModel
+  value: model.crm_lakehouse.sales__opportunity_pipeline
+- property: sourceSystem
+  value: lakehouse
+authoritativeDefinitions:
+- type: implementation
+  url: transformation/dbt/models/consumer_aligned/sales/sales__opportunity_pipeline.sql

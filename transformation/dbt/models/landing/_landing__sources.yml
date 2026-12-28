@@ -1,0 +1,76 @@
+version: 2
+
+sources:
+  - name: landing_crm_cdc
+    description: "Landing | tabelas CDC do Postgres do CRM replicadas pelo Airbyte (append-only, Iceberg)."
+    database: lakehouse
+    schema: landing
+    loaded_at_field: "from_unixtime(_airbyte_extracted_at / 1000e0)"  # bigint epoch ms
+    config:
+      freshness:
+        warn_after: {count: 6, period: hour}
+        error_after: {count: 24, period: hour}
+    tables:
+      - name: crm_cdc__teams
+        meta: {domain: organization, source_table: crm.teams}
+      - name: crm_cdc__users
+        meta: {domain: organization, source_table: crm.users}
+      - name: crm_cdc__accounts
+        meta: {domain: customer, source_table: crm.accounts}
+      - name: crm_cdc__contacts
+        meta: {domain: customer, source_table: crm.contacts}
+      - name: crm_cdc__products
+        meta: {domain: product, source_table: crm.products}
+      - name: crm_cdc__campaigns
+        meta: {domain: marketing, source_table: crm.campaigns}
+      - name: crm_cdc__leads
+        meta: {domain: sales, source_table: crm.leads}
+      - name: crm_cdc__campaign_members
+        meta: {domain: marketing, source_table: crm.campaign_members}
+      - name: crm_cdc__opportunities
+        meta: {domain: sales, source_table: crm.opportunities}
+      - name: crm_cdc__opportunity_line_items
+        meta: {domain: sales, source_table: crm.opportunity_line_items}
+      - name: crm_cdc__orders
+        meta: {domain: sales, source_table: crm.orders}
+      - name: crm_cdc__activities
+        meta: {domain: engagement, source_table: crm.activities}
+      - name: crm_cdc__cases
+        meta: {domain: service, source_table: crm.cases}
+
+  - name: landing_crm_events
+    description: "Landing | eventos de domínio do CRM consumidos do Redpanda (envelope CloudEvents, payload JSON cru)."
+    database: lakehouse
+    schema: landing
+    loaded_at_field: ingested_at
+    config:
+      freshness:
+        warn_after: {count: 1, period: hour}
+        error_after: {count: 6, period: hour}
+    tables:
+      - name: crm_events__organization_team_v1
+        meta: {domain: organization, topic: "crm.organization.team.v1"}
+      - name: crm_events__organization_user_v1
+        meta: {domain: organization, topic: "crm.organization.user.v1"}
+      - name: crm_events__customer_account_v1
+        meta: {domain: customer, topic: "crm.customer.account.v1"}
+      - name: crm_events__customer_contact_v1
+        meta: {domain: customer, topic: "crm.customer.contact.v1"}
+      - name: crm_events__product_product_v1
+        meta: {domain: product, topic: "crm.product.product.v1"}
+      - name: crm_events__marketing_campaign_v1
+        meta: {domain: marketing, topic: "crm.marketing.campaign.v1"}
+      - name: crm_events__sales_lead_v1
+        meta: {domain: sales, topic: "crm.sales.lead.v1"}
+      - name: crm_events__marketing_campaign_member_v1
+        meta: {domain: marketing, topic: "crm.marketing.campaign_member.v1"}
+      - name: crm_events__sales_opportunity_v1
+        meta: {domain: sales, topic: "crm.sales.opportunity.v1"}
+      - name: crm_events__sales_opportunity_line_item_v1
+        meta: {domain: sales, topic: "crm.sales.opportunity_line_item.v1"}
+      - name: crm_events__sales_order_v1
+        meta: {domain: sales, topic: "crm.sales.order.v1"}
+      - name: crm_events__engagement_activity_v1
+        meta: {domain: engagement, topic: "crm.engagement.activity.v1"}
+      - name: crm_events__service_case_v1
+        meta: {domain: service, topic: "crm.service.case.v1"}

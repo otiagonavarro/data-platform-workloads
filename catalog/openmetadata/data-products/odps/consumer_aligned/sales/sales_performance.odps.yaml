@@ -1,0 +1,44 @@
+# Data product ODPS v1.1.0 (Bitol). Output ports referenciam contratos ODCS em ../../data-contracts/odcs.
+apiVersion: v1.1.0
+kind: DataProduct
+id: crm-lakehouse-sales-performance
+name: sales_performance
+version: 1.0.0
+status: active
+domain: sales
+tenant: data-platform
+tags:
+- crm
+- consumer_aligned
+- sales
+description:
+  purpose: ganhos, win rate e ciclo de venda por vendedor/mês.
+  usage: 'Consumo analítico/BI via Trino: lakehouse.consumer_aligned.sales__rep_performance_monthly.'
+  limitations: Dados sintéticos; atualizado após cada build do source-aligned.
+inputPorts:
+- name: crm_db__opportunities
+  version: 1.0.0
+  contractId: crm-lakehouse-source-aligned-crm-db--opportunities
+- name: crm_db__teams
+  version: 1.0.0
+  contractId: crm-lakehouse-source-aligned-crm-db--teams
+- name: crm_db__users
+  version: 1.0.0
+  contractId: crm-lakehouse-source-aligned-crm-db--users
+outputPorts:
+- name: sales__rep_performance_monthly
+  description: Tabela Iceberg lakehouse.consumer_aligned.sales__rep_performance_monthly
+  type: tables
+  version: 1.0.0
+  contractId: crm-lakehouse-consumer-aligned-sales--rep-performance-monthly
+team:
+  name: sales-ops
+  members:
+  - username: sales-ops
+    role: owner
+customProperties:
+- property: layer
+  value: consumer_aligned
+- property: displayName
+  value: Sales Performance
+productCreatedTs: '2026-12-28T00:00:00Z'
